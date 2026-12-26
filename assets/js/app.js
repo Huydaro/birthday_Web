@@ -1,237 +1,191 @@
 
 "use strict";
 
+// ==========================================
+// FOREVER TOGETHER - MAIN JAVASCRIPT
+// ==========================================
+
 const $ = (selector) => document.querySelector(selector);
+
+// ==========================================
+// 1. MUSIC PLAYER
+// ==========================================
 
 const audio = $("#loveMusic");
 const musicToggle = $("#musicToggle");
-const visitorTokenKey = "foreverTogetherVisitor";
+const volume = $("#volume");
 
-let visitorToken = localStorage.getItem(visitorTokenKey);
+function updateMusicUI(playing) {
+    if (!musicToggle) return;
 
-if (!visitorToken) {
-    visitorToken = crypto.randomUUID();
-    localStorage.setItem(visitorTokenKey, visitorToken);
+    musicToggle.textContent = playing ? "Ⅱ" : "▶";
+
+    if ($("#musicStatus")) {
+        $("#musicStatus").textContent = playing
+            ? "Now playing ❤️"
+            : "Music paused";
+    }
+
+    document.querySelector(".visualizer")
+        ?.classList.toggle("playing", playing);
 }
 
-const apiHeaders = {
-    "Content-Type": "application/json",
-    "X-Visitor-Token": visitorToken
-};
-
-// Loading screen
-window.addEventListener("load", () => {
-    setTimeout(() => {
-        $("#loader").style.opacity = "0";
-        setTimeout(() => $("#loader").remove(), 700);
-    }, 700);
-});
-
-// Start celebration
-$("#startBtn").addEventListener("click", async () => {
-    $("#welcome").classList.add("hide");
-
-    audio.volume = Number($("#volume").value);
+async function playMusic() {
+    if (!audio) return;
 
     try {
+        audio.volume = volume ? Number(volume.value) : 0.6;
         await audio.play();
         updateMusicUI(true);
     } catch (error) {
         updateMusicUI(false);
-        $("#musicStatus").textContent = "Tap play to start music";
+        console.error("Music error:", error);
     }
-
-    loadGifts();
-    celebrateHearts(25);
-});
-
-// Music controls
-function updateMusicUI(playing) {
-    musicToggle.textContent = playing ? "Ⅱ" : "▶";
-    musicToggle.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-    $("#musicStatus").textContent = playing ? "Now playing ❤️" : "Music paused";
-    $(".visualizer").classList.toggle("playing", playing);
 }
 
-musicToggle.addEventListener("click", async () => {
+musicToggle?.addEventListener("click", async () => {
     if (audio.paused) {
-        try {
-            await audio.play();
-            updateMusicUI(true);
-        } catch {
-            $("#musicStatus").textContent = "Music could not be played";
-        }
+        await playMusic();
     } else {
         audio.pause();
         updateMusicUI(false);
     }
 });
 
-audio.addEventListener("pause", () => updateMusicUI(false));
-audio.addEventListener("play", () => updateMusicUI(true));
+audio?.addEventListener("play", () => updateMusicUI(true));
+audio?.addEventListener("pause", () => updateMusicUI(false));
 
-$("#volume").addEventListener("input", (event) => {
-    audio.volume = Number(event.target.value);
+volume?.addEventListener("input", () => {
+    audio.volume = Number(volume.value);
 });
 
-// Cambodia New Year countdown
-const targetDate = new Date("2027-01-01T00:00:00+07:00").getTime();
+// ==========================================
+// 2. START CELEBRATION
+// ==========================================
+
+$("#startBtn")?.addEventListener("click", async () => {
+    $("#welcome")?.classList.add("hide");
+
+    await playMusic();
+
+    loadGifts();
+    celebrateHearts(30);
+});
+
+// ==========================================
+// 3. LOADING SCREEN
+// ==========================================
+
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        const loader = $("#loader");
+
+        if (loader) {
+            loader.style.opacity = "0";
+
+            setTimeout(() => loader.remove(), 700);
+        }
+    }, 500);
+});
+
+// ==========================================
+// 4. COUNTDOWN
+// ==========================================
+
+const targetDate = new Date(
+    "2027-01-01T00:00:00+07:00"
+).getTime();
 
 let midnightShown = false;
 
 function updateCountdown() {
     const remaining = targetDate - Date.now();
 
+    const days = Math.max(0, Math.floor(remaining / 86400000));
+    const hours = Math.max(0, Math.floor((remaining % 86400000) / 3600000));
+    const minutes = Math.max(0, Math.floor((remaining % 3600000) / 60000));
+    const seconds = Math.max(0, Math.floor((remaining % 60000) / 1000));
+
+    if ($("#days")) $("#days").textContent = String(days).padStart(3, "0");
+    if ($("#hours")) $("#hours").textContent = String(hours).padStart(2, "0");
+    if ($("#minutes")) $("#minutes").textContent = String(minutes).padStart(2, "0");
+    if ($("#seconds")) $("#seconds").textContent = String(seconds).padStart(2, "0");
+
     if (remaining <= 0) {
-        $("#days").textContent = "000";
-        $("#hours").textContent = "00";
-        $("#minutes").textContent = "00";
-        $("#seconds").textContent = "00";
-        $("#countdownStatus").textContent = "Our new chapter has begun ❤️";
+        if ($("#countdownStatus")) {
+            $("#countdownStatus").textContent =
+                "Our new chapter has begun ❤️";
+        }
 
         if (!midnightShown) {
             midnightShown = true;
             launchMidnight();
         }
-        return;
-    }
-
-    const days = Math.floor(remaining / 86400000);
-    const hours = Math.floor((remaining % 86400000) / 3600000);
-    const minutes = Math.floor((remaining % 3600000) / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-
-    $("#days").textContent = String(days).padStart(3, "0");
-    $("#hours").textContent = String(hours).padStart(2, "0");
-    $("#minutes").textContent = String(minutes).padStart(2, "0");
-    $("#seconds").textContent = String(seconds).padStart(2, "0");
-
-    const date = new Date();
-    const localTime = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Phnom_Penh",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-    }).format(date);
-
-    if (localTime >= "23:00") {
-        $("#countdownStatus").textContent = "The final hour is here. Get ready! ✨";
-    } else {
-        $("#countdownStatus").textContent = "Until our new beginning ✨";
     }
 }
 
 updateCountdown();
 setInterval(updateCountdown, 1000);
 
-// Timeline phase highlighting
-function updateTimeline() {
-    const hour = Number(
-        new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Asia/Phnom_Penh",
-            hour: "2-digit",
-            hourCycle: "h23"
-        }).format(new Date())
-    );
+// ==========================================
+// 5. GIFTS - STATIC VERSION
+// No PHP / MySQL dependency
+// ==========================================
 
-    const cards = document.querySelectorAll(".timeline-card");
+const gifts = [
+    {
+        box_number: 1,
+        name: "My First Promise ❤️",
+        description: "A promise from my heart.",
+        message: "I promise to keep choosing you, supporting you, and loving you every day."
+    },
+    {
+        box_number: 2,
+        name: "A Thousand Smiles 🌹",
+        description: "A little happiness for you.",
+        message: "May your life always be full of smiles, happiness, and beautiful memories."
+    },
+    {
+        box_number: 3,
+        name: "Forever Together 💍",
+        description: "My biggest wish.",
+        message: "No matter where life takes us, I hope we continue growing together."
+    }
+];
 
-    let activeIndex = hour < 12 ? 0 :
-        hour < 17 ? 1 :
-        hour < 21 ? 2 :
-        hour < 23 ? 3 : 4;
-
-    if (Date.now() >= targetDate) activeIndex = 5;
-
-    cards.forEach((card, index) => {
-        card.style.borderColor = index === activeIndex
-            ? "#ff6fae99"
-            : "#ffffff16";
-    });
-}
-
-updateTimeline();
-setInterval(updateTimeline, 60000);
-
-// Gifts
-async function loadGifts() {
+function loadGifts() {
     const grid = $("#giftGrid");
+    if (!grid) return;
 
-    try {
-        const response = await fetch("backend/gifts.php", {
-            headers: apiHeaders
+    grid.replaceChildren();
+
+    gifts.forEach((gift) => {
+        const button = document.createElement("button");
+
+        button.className = "gift-box";
+        button.type = "button";
+
+        const icon = document.createElement("span");
+        icon.className = "gift-icon";
+        icon.textContent = "🎁";
+
+        const title = document.createElement("strong");
+        title.textContent = "Mystery Gift " + gift.box_number;
+
+        const subtitle = document.createElement("small");
+        subtitle.textContent = "Click to discover";
+
+        button.append(icon, title, subtitle);
+
+        button.addEventListener("click", () => {
+            showGiftModal(gift);
+            button.classList.add("opened");
+            icon.textContent = "💝";
+            subtitle.textContent = "Opened with love ❤️";
         });
 
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Could not load gifts");
-        }
-
-        grid.replaceChildren();
-
-        result.gifts.forEach((gift) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "gift-box" + (gift.opened ? " opened" : "");
-            button.disabled = false;
-
-            const icon = document.createElement("span");
-            icon.className = "gift-icon";
-            icon.textContent = gift.opened ? "💝" : "🎁";
-
-            const title = document.createElement("strong");
-            title.textContent = "Mystery Gift " + gift.box_number;
-
-            const subtitle = document.createElement("small");
-            subtitle.textContent = gift.opened ? "Already opened ❤️" : "Click to discover";
-
-            button.append(icon, title, subtitle);
-
-            button.addEventListener("click", () => openGift(gift.box_number, button));
-
-            grid.append(button);
-        });
-
-    } catch (error) {
-        grid.textContent = "Unable to load gifts. Please refresh the page.";
-        console.error(error);
-    }
-}
-
-async function openGift(box, button) {
-    if (button.dataset.loading === "true") return;
-
-    button.dataset.loading = "true";
-
-    try {
-        const response = await fetch("backend/gifts.php", {
-            method: "POST",
-            headers: apiHeaders,
-            body: JSON.stringify({ box })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Unable to open gift");
-        }
-
-        const gift = result.gift;
-
-        button.classList.add("opened");
-        button.querySelector(".gift-icon").textContent = "💝";
-        button.querySelector("small").textContent = "Opened with love ❤️";
-
-        celebrateHearts(35);
-
-        showGiftModal(gift);
-
-    } catch (error) {
-        alert(error.message);
-    } finally {
-        button.dataset.loading = "false";
-    }
+        grid.append(button);
+    });
 }
 
 function showGiftModal(gift) {
@@ -244,7 +198,10 @@ function showGiftModal(gift) {
     const close = document.createElement("button");
     close.className = "gift-modal-close";
     close.textContent = "×";
-    close.setAttribute("aria-label", "Close");
+
+    const heart = document.createElement("div");
+    heart.className = "gift-modal-heart";
+    heart.textContent = "❤️";
 
     const title = document.createElement("h2");
     title.textContent = gift.name;
@@ -253,137 +210,266 @@ function showGiftModal(gift) {
     description.textContent = gift.description;
 
     const message = document.createElement("p");
-    message.textContent = gift.message;
     message.className = "gift-romantic-message";
+    message.textContent = gift.message;
 
-    const heart = document.createElement("div");
-    heart.textContent = "❤️";
-    heart.className = "gift-modal-heart";
+    close.onclick = () => modal.remove();
 
-    const closeModal = () => modal.remove();
-
-    close.addEventListener("click", closeModal);
-    modal.addEventListener("click", (event) => {
-        if (event.target === modal) closeModal();
-    });
+    modal.onclick = (event) => {
+        if (event.target === modal) modal.remove();
+    };
 
     card.append(close, heart, title, description, message);
     modal.append(card);
+
     document.body.append(modal);
+
+    celebrateHearts(25);
 }
 
-// Message form
-$("#messageForm").addEventListener("submit", async (event) => {
+loadGifts();
+
+// ==========================================
+// 6. FOREVER MEMORIES GALLERY
+// 20 STATIC IMAGES
+// ==========================================
+
+// រូបនាងជាចម្បង
+const herPhotos = [
+    "img.png",
+    "img_1.png",
+    "img_2.png",
+    "img_3.png",
+    "img_4.png",
+    "img_5.png",
+    "img_6.png",
+    "img_7.png",
+    "img_8.png",
+    "img_9.png",
+    "img_10.png",
+    "img_11.png",
+    "img_12.png",
+    "img_13.png"
+];
+
+// រូបថតជាមួយគ្នា
+const couplePhotos = [
+    "img_14.png",
+    "img_15.png",
+    "img_16.png"
+];
+
+// រូបថតជាមួយគ្រួសារ
+const familyPhotos = [
+    "img_17.png",
+    "img_18.png",
+    "img_19.png"
+];
+
+const allPhotos = [];
+
+function createGallery(containerId, photos, category) {
+    const container = $("#" + containerId);
+
+    if (!container) return;
+
+    photos.forEach((filename) => {
+        const src = "assets/images/" + filename;
+
+        const index = allPhotos.length;
+
+        allPhotos.push({
+            src,
+            caption: category
+        });
+
+        const item = document.createElement("div");
+        item.className = "memory-item";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = category;
+        img.loading = "lazy";
+        img.decoding = "async";
+
+        img.addEventListener("error", () => {
+            item.remove();
+            console.error("Image not found:", src);
+        });
+
+        item.append(img);
+
+        item.addEventListener("click", () => {
+            openLightbox(index);
+        });
+
+        container.append(item);
+    });
+}
+
+createGallery(
+    "herGallery",
+    herPhotos,
+    "Her Beautiful Moments ❤️"
+);
+
+createGallery(
+    "coupleGallery",
+    couplePhotos,
+    "Our Love Story 💕"
+);
+
+createGallery(
+    "familyGallery",
+    familyPhotos,
+    "Our Family Moments 🏡"
+);
+
+// ==========================================
+// 7. IMAGE LIGHTBOX
+// ==========================================
+
+let currentPhoto = 0;
+
+function openLightbox(index) {
+    if (!allPhotos.length) return;
+
+    currentPhoto = index;
+
+    const lightbox = $("#memoryLightbox");
+
+    if (!lightbox) return;
+
+    lightbox.classList.add("active");
+    lightbox.setAttribute("aria-hidden", "false");
+
+    showLightboxImage();
+}
+
+function showLightboxImage() {
+    const photo = allPhotos[currentPhoto];
+
+    if (!photo) return;
+
+    const image = $("#lightboxImage");
+
+    image.src = photo.src;
+    image.alt = photo.caption;
+
+    $("#lightboxCaption").textContent = photo.caption;
+
+    $("#lightboxCounter").textContent =
+        `${currentPhoto + 1} / ${allPhotos.length}`;
+}
+
+function closeLightbox() {
+    $("#memoryLightbox")?.classList.remove("active");
+
+    $("#memoryLightbox")?.setAttribute("aria-hidden", "true");
+}
+
+function nextPhoto() {
+    currentPhoto = (currentPhoto + 1) % allPhotos.length;
+    showLightboxImage();
+}
+
+function previousPhoto() {
+    currentPhoto =
+        (currentPhoto - 1 + allPhotos.length) % allPhotos.length;
+
+    showLightboxImage();
+}
+
+$("#closeMemory")?.addEventListener("click", closeLightbox);
+$("#nextMemory")?.addEventListener("click", nextPhoto);
+$("#prevMemory")?.addEventListener("click", previousPhoto);
+
+$("#memoryLightbox")?.addEventListener("click", (event) => {
+    if (event.target.id === "memoryLightbox") {
+        closeLightbox();
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (!$("#memoryLightbox")?.classList.contains("active")) return;
+
+    if (event.key === "Escape") closeLightbox();
+    if (event.key === "ArrowRight") nextPhoto();
+    if (event.key === "ArrowLeft") previousPhoto();
+});
+
+// ==========================================
+// 8. MESSAGE FORM
+// Local browser storage only
+// ==========================================
+
+$("#messageForm")?.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const button = event.currentTarget.querySelector("button[type=submit]");
-    const status = $("#formStatus");
+    const button = event.currentTarget.querySelector(
+        'button[type="submit"]'
+    );
 
-    button.disabled = true;
-    button.textContent = "Sending your love...";
+    const status = $("#formStatus");
 
     const payload = {
         name: $("#girlName").value.trim(),
         message: $("#loveMessage").value.trim(),
         wishes: $("#wishes").value.trim(),
-        memory: $("#memory").value.trim()
+        memory: $("#memory").value.trim(),
+        date: new Date().toISOString()
     };
 
-    try {
-        const response = await fetch("backend/submit_message.php", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            throw new Error(result.message || "Unable to save message");
-        }
-
-        status.textContent = "Your message is safely saved. Thank you, my love! ❤️";
-        $("#messageForm").reset();
-        celebrateHearts(45);
-
-    } catch (error) {
-        status.textContent = error.message;
-    } finally {
-        button.disabled = false;
-        button.textContent = "Send My Love ❤️";
-    }
-});
-
-
-// Gallery uploads
-$("#photoInput").addEventListener("change", async (event) => {
-    const files = Array.from(event.target.files);
-    const gallery = $("#galleryGrid");
-
-    if (files.length > 20) {
-        alert("Please select no more than 20 photos at a time.");
-        event.target.value = "";
+    if (!payload.name || !payload.message) {
+        status.textContent = "Please fill in your name and message.";
         return;
     }
 
-    for (const file of files) {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("foreverTogetherMessages") || "[]"
+        );
 
-        // Maximum 50 MB per photo
-        if (file.size > 50 * 1024 * 1024) {
-            alert(file.name + " exceeds the 50 MB limit.");
-            continue;
-        }
+        saved.push(payload);
 
-        // Check image type
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-            alert(file.name + " is not a supported image.");
-            continue;
-        }
+        localStorage.setItem(
+            "foreverTogetherMessages",
+            JSON.stringify(saved)
+        );
 
-        const formData = new FormData();
-        formData.append("photo", file);
+        status.textContent =
+            "Your message is saved on this device. Thank you, my love! ❤️";
 
-        try {
-            const response = await fetch("backend/upload_photo.php", {
-                method: "POST",
-                body: formData
-            });
+        event.currentTarget.reset();
 
-            const result = await response.json();
+        celebrateHearts(40);
 
-            if (!response.ok || !result.success) {
-                throw new Error(result.message || "Upload failed.");
-            }
+    } catch (error) {
+        status.textContent =
+            "Unable to save your message in this browser.";
 
-            const img = document.createElement("img");
-            img.src = result.url;
-            img.alt = "Our beautiful memory";
-            img.loading = "lazy";
-
-            gallery.append(img);
-
-        } catch (error) {
-            alert(file.name + ": " + error.message);
-            console.error(error);
-        }
+        console.error(error);
     }
-
-    event.target.value = "";
 });
 
+// ==========================================
+// 9. FLOATING HEARTS
+// ==========================================
 
-// Hearts
 function celebrateHearts(count = 20) {
     for (let i = 0; i < count; i++) {
         const heart = document.createElement("div");
-        heart.textContent = ["❤️", "💕", "💗", "💖"][Math.floor(Math.random() * 4)];
+
+        heart.textContent = ["❤️", "💕", "💗", "💖"][
+            Math.floor(Math.random() * 4)
+        ];
 
         Object.assign(heart.style, {
             position: "fixed",
             left: Math.random() * 100 + "vw",
             top: "100vh",
-            fontSize: 14 + Math.random() * 25 + "px",
-            zIndex: 95,
+            fontSize: 15 + Math.random() * 25 + "px",
+            zIndex: 999,
             pointerEvents: "none",
             transition: "transform 4s linear, opacity 4s"
         });
@@ -392,7 +478,8 @@ function celebrateHearts(count = 20) {
 
         requestAnimationFrame(() => {
             heart.style.transform =
-                `translate(${Math.random() * 100 - 50}px, -${window.innerHeight + 150}px) rotate(360deg)`;
+                `translateY(-${window.innerHeight + 150}px)`;
+
             heart.style.opacity = "0";
         });
 
@@ -400,10 +487,20 @@ function celebrateHearts(count = 20) {
     }
 }
 
-// Falling petals
+// ==========================================
+// 10. FALLING FLOWERS
+// ==========================================
+
 function createPetal() {
+    const container = $("#petals");
+
+    if (!container) return;
+
     const petal = document.createElement("span");
-    petal.textContent = ["🌸", "🌹", "🌺"][Math.floor(Math.random() * 3)];
+
+    petal.textContent = ["🌸", "🌹", "🌺"][
+        Math.floor(Math.random() * 3)
+    ];
 
     Object.assign(petal.style, {
         position: "absolute",
@@ -411,122 +508,94 @@ function createPetal() {
         top: "-40px",
         fontSize: 15 + Math.random() * 15 + "px",
         animation: `fall ${6 + Math.random() * 7}s linear forwards`,
-        opacity: ".7"
+        pointerEvents: "none"
     });
 
-    $("#petals").append(petal);
+    container.append(petal);
+
     setTimeout(() => petal.remove(), 14000);
 }
 
-setInterval(createPetal, 900);
+setInterval(createPetal, 1200);
 
-const petalStyle = document.createElement("style");
-petalStyle.textContent = `
-@keyframes fall {
-    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-}
-.gift-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 110;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: #09030de8;
-    backdrop-filter: blur(15px);
-    animation: rise .4s both;
-}
-.gift-modal-card {
-    position: relative;
-    width: min(100%, 480px);
-    padding: 45px 30px;
-    text-align: center;
-    border: 1px solid #f5d28b66;
-    border-radius: 25px;
-    background: linear-gradient(145deg,#3a173d,#170d24);
-    box-shadow: 0 25px 80px #0008;
-}
-.gift-modal-card h2 {
-    font-family: 'Cormorant Garamond',serif;
-    font-size: 36px;
-    color: #ff9dc7;
-    margin: 15px 0;
-}
-.gift-modal-card p { color: #e6d3e8; line-height: 1.9; }
-.gift-modal-card .gift-romantic-message { color: #f5d28b; margin-top: 20px; }
-.gift-modal-heart { font-size: 55px; }
-.gift-modal-close {
-    position: absolute;
-    right: 17px;
-    top: 10px;
-    border: 0;
-    color: white;
-    background: none;
-    font-size: 30px;
-    cursor: pointer;
-}
-`;
-document.head.append(petalStyle);
+// ==========================================
+// 11. FIREWORKS
+// ==========================================
 
-// Fireworks canvas
 const canvas = $("#effects");
-const ctx = canvas.getContext("2d");
+const ctx = canvas?.getContext("2d");
 
 let fireworks = [];
 let animationRunning = true;
 
 function resizeCanvas() {
+    if (!canvas || !ctx) return;
+
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
     canvas.width = innerWidth * ratio;
     canvas.height = innerHeight * ratio;
+
     canvas.style.width = innerWidth + "px";
     canvas.style.height = innerHeight + "px";
+
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
 window.addEventListener("resize", resizeCanvas);
+
 resizeCanvas();
 
 function createFirework() {
-    const x = Math.random() * innerWidth;
-    const y = Math.random() * innerHeight * .65;
-    const color = ["#ff70b7", "#f5d28b", "#b77aff", "#ffffff"][Math.floor(Math.random() * 4)];
+    if (!ctx) return;
 
-    for (let i = 0; i < 65; i++) {
-        const angle = Math.PI * 2 * i / 65;
+    const x = Math.random() * innerWidth;
+    const y = Math.random() * innerHeight * 0.65;
+
+    const color = [
+        "#ff70b7",
+        "#f5d28b",
+        "#b77aff",
+        "#ffffff"
+    ][Math.floor(Math.random() * 4)];
+
+    for (let i = 0; i < 55; i++) {
+        const angle = Math.PI * 2 * i / 55;
         const speed = 1 + Math.random() * 4;
 
         fireworks.push({
-            x, y,
+            x,
+            y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
-            life: 70 + Math.random() * 20,
+            life: 70,
             color
         });
     }
 }
 
 function animateFireworks() {
-    if (!animationRunning) return;
+    if (!ctx || !animationRunning) return;
 
     ctx.clearRect(0, 0, innerWidth, innerHeight);
 
     fireworks.forEach((particle) => {
         particle.x += particle.vx;
         particle.y += particle.vy;
-        particle.vy += .025;
-        particle.vx *= .99;
-        particle.vy *= .99;
+
+        particle.vy += 0.025;
         particle.life--;
 
-        ctx.globalAlpha = Math.max(0, particle.life / 80);
+        ctx.globalAlpha = Math.max(0, particle.life / 70);
         ctx.fillStyle = particle.color;
+
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, 2, 0, Math.PI * 2);
         ctx.fill();
     });
 
     ctx.globalAlpha = 1;
+
     fireworks = fireworks.filter(p => p.life > 0);
 
     requestAnimationFrame(animateFireworks);
@@ -534,39 +603,51 @@ function animateFireworks() {
 
 animateFireworks();
 
+// ==========================================
+// 12. NEW YEAR MIDNIGHT
+// ==========================================
+
 let fireworksTimer = null;
 
 function launchMidnight() {
-    $("#midnight").classList.add("active");
-    $("#midnight").setAttribute("aria-hidden", "false");
+    const midnight = $("#midnight");
 
-    celebrateHearts(100);
+    if (!midnight) return;
+
+    midnight.classList.add("active");
+    midnight.setAttribute("aria-hidden", "false");
+
+    celebrateHearts(80);
+
     createFirework();
     createFirework();
 
     fireworksTimer = setInterval(() => {
         createFirework();
         createFirework();
-    }, 650);
+    }, 700);
 
-    // Try to start music again in case it was paused.
-    if (audio.paused) {
-        audio.play().then(() => updateMusicUI(true)).catch(() => {
-            $("#musicStatus").textContent = "Tap play for our song ❤️";
-        });
+    if (audio?.paused) {
+        playMusic();
     }
 }
 
-$("#closeMidnight").addEventListener("click", () => {
-    $("#midnight").classList.remove("active");
-    $("#midnight").setAttribute("aria-hidden", "true");
+$("#closeMidnight")?.addEventListener("click", () => {
+    $("#midnight")?.classList.remove("active");
+
+    $("#midnight")?.setAttribute("aria-hidden", "true");
 
     clearInterval(fireworksTimer);
+
     fireworks = [];
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    ctx?.clearRect(0, 0, innerWidth, innerHeight);
 });
 
-// Accessibility: stop animation when page is hidden.
+// ==========================================
+// 13. PERFORMANCE
+// ==========================================
+
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
         animationRunning = false;
@@ -575,3 +656,5 @@ document.addEventListener("visibilitychange", () => {
         animateFireworks();
     }
 });
+
+console.log("❤️ Forever Together website initialized.");

@@ -683,4 +683,55 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
+// ==========================================
+// iOS / iPhone LIGHTBOX SWIPE & SCROLL LOCK
+// ==========================================
+
+const lightboxEl = $("#memoryLightbox");
+let touchStartX = 0;
+let touchStartY = 0;
+
+function setBodyScrollLock(locked) {
+    document.body.style.overflow = locked ? "hidden" : "";
+}
+
+const _origOpenLightbox = openLightbox;
+openLightbox = function (index) {
+    _origOpenLightbox(index);
+    setBodyScrollLock(true);
+};
+
+const _origCloseLightbox = closeLightbox;
+closeLightbox = function () {
+    _origCloseLightbox();
+    if (!activeGiftModal) setBodyScrollLock(false);
+};
+
+lightboxEl?.addEventListener("touchstart", (event) => {
+    if (!event.touches.length) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}, { passive: true });
+
+lightboxEl?.addEventListener("touchend", (event) => {
+    if (!event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) {
+            nextPhoto();
+        } else {
+            previousPhoto();
+        }
+    }
+}, { passive: true });
+
+// ធានាថា iOS Safari ផ្ទុក audio ឡើងវិញបើ readyState នៅ 0
+$("#startBtn")?.addEventListener("click", () => {
+    if (bgMusic && bgMusic.readyState === 0) {
+        bgMusic.load();
+    }
+}, { capture: true });
+
 console.log("❤️ គេហទំព័រ រួមគ្នាជារៀងរហូត បានចាប់ផ្តើមហើយ។");

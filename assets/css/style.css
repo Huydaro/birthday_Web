@@ -1524,3 +1524,68 @@ footer p + p {
     color: #fff;
     box-shadow: 0 8px 24px rgba(255, 107, 157, 0.35);
 }
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+}
+
+section[id] {
+    scroll-margin-top: calc(76px + env(safe-area-inset-top));
+}
+
+.navbar {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+#mainNav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+#mainNav::-webkit-scrollbar {
+    display: none;
+}
+
+.hero,
+.welcome,
+.midnight-overlay {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+button,
+a,
+.gift-box,
+.memory-item {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.music-btn,
+.primary-btn,
+.outline-btn {
+    white-space: nowrap;
+}
+
+.memory-lightbox {
+    padding:
+        calc(16px + env(safe-area-inset-top))
+        calc(16px + env(safe-area-inset-right))
+        calc(16px + env(safe-area-inset-bottom))
+        calc(16px + env(safe-area-inset-left));
+    touch-action: pan-y;
+}
+
+footer {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}

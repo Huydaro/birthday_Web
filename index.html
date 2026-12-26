@@ -1,232 +1,277 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#100817">
-    <meta name="description" content="A special New Year surprise for someone I love.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0a1f">
+    <meta name="description" content="Forever Together - A romantic New Year surprise filled with beautiful memories.">
     <title>Forever Together ❤️</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Moul&family=Battambang:wght@400;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body>
 
-<div id="loader">
-    <div class="loader-heart">❤️</div>
-    <p>Preparing a little magic for you...</p>
+<!-- Floating orbs -->
+<div class="orb orb-1" aria-hidden="true"></div>
+<div class="orb orb-2" aria-hidden="true"></div>
+<div class="orb orb-3" aria-hidden="true"></div>
+
+<!-- Floating decorations -->
+<div class="float-dec" style="--d:0s;--x:6%;--y:25%" aria-hidden="true">✿</div>
+<div class="float-dec" style="--d:2s;--x:92%;--y:42%" aria-hidden="true">❀</div>
+<div class="float-dec" style="--d:4s;--x:14%;--y:72%" aria-hidden="true">♥</div>
+<div class="float-dec" style="--d:1s;--x:88%;--y:82%" aria-hidden="true">✿</div>
+<div class="float-dec" style="--d:3s;--x:50%;--y:15%" aria-hidden="true">✦</div>
+
+<div id="loader" role="status" aria-live="polite">
+    <div class="loader-heart" aria-hidden="true">♥</div>
+    <p>កំពុងរៀបចំមន្តអាគមតូចមួយសម្រាប់អូន...</p>
 </div>
 
-<canvas id="effects"></canvas>
-<div id="petals"></div>
+<canvas id="effects" aria-hidden="true"></canvas>
+<div id="petals" aria-hidden="true"></div>
 
-<div id="welcome" class="welcome">
+<!-- Welcome -->
+<div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="false">
     <div class="welcome-content">
         <span class="eyebrow">A LITTLE SURPRISE FOR YOU</span>
-        <div class="big-heart">♥</div>
-        <h1>Forever Together</h1>
-        <p>Every second with you is a beautiful memory.</p>
-        <p>Let's begin another year together.</p>
-        <button id="startBtn" class="primary-btn">
-            Start Celebration ❤️
-        </button>
-        <div class="welcome-footer">Made with all my love ✨</div>
+        <div class="big-heart" aria-hidden="true">♥</div>
+
+        <h1 id="welcomeTitle">រួមគ្នា<br>ជារៀងរហូត</h1>
+
+        <p>រាល់វិនាទីជាមួយអូន ជាអនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត។</p>
+        <p>តោះចាប់ផ្តើមឆ្នាំថ្មីមួយទៀតជាមួយគ្នា។</p>
+
+        <button id="startBtn" type="button" class="primary-btn">Start Celebration ❤️</button>
+
+        <div class="welcome-footer">MADE WITH LOVE · 2027</div>
     </div>
 </div>
 
+<!-- Navigation -->
 <header class="navbar">
-    <a href="#home" class="brand">Forever <span>♥</span></a>
-    <nav>
+    <a href="#home" class="brand">Forever <span aria-hidden="true">♥</span></a>
+
+    <nav id="mainNav" aria-label="Primary Navigation">
         <a href="#home">Home</a>
-        <a href="#timeline">Our Moments</a>
+        <a href="#timeline">Our Story</a>
         <a href="#gifts">Gifts</a>
-        <a href="#message">Your Heart</a>
+        <a href="#letter">Love Letter</a>
+        <a href="#memories">Gallery</a>
+        <audio id="bgMusic" src="music/Happy%20New%20Year.mp3" loop preload="metadata"></audio>
+        <button id="musicBtn" type="button" class="music-btn" aria-label="Toggle background music" aria-pressed="false">
+    ♪ Sound
+</button>
     </nav>
 </header>
 
 <main>
+
+<!-- Hero -->
 <section id="home" class="hero section">
     <div class="hero-content">
         <span class="eyebrow">DECEMBER 31, 2026</span>
-        <h1>A New Year,<br><span>Another Year With You</span></h1>
+
+        <h1>
+            ឆ្នាំថ្មីមួយ<br>
+            <span>ឆ្នាំមួយទៀតជាមួយអូន</span>
+        </h1>
+
         <p class="hero-text">
-            The most beautiful thing I want to carry into the new year
-            is you.
+            អ្វីដ៏ស្រស់ស្អាតបំផុតដែលខ្ញុំចង់នាំចូលឆ្នាំថ្មី នោះគឺអូន។
         </p>
 
-        <div class="countdown">
+        <div class="countdown" aria-label="New Year Countdown">
             <div class="time-card">
                 <strong id="days">000</strong>
-                <span>Days</span>
+                <span>DAYS</span>
             </div>
             <div class="time-card">
                 <strong id="hours">00</strong>
-                <span>Hours</span>
+                <span>HOURS</span>
             </div>
             <div class="time-card">
                 <strong id="minutes">00</strong>
-                <span>Minutes</span>
+                <span>MINUTES</span>
             </div>
             <div class="time-card">
                 <strong id="seconds">00</strong>
-                <span>Seconds</span>
+                <span>SECONDS</span>
             </div>
         </div>
-        <p id="countdownStatus" class="gold-text">Until our new beginning ✨</p>
-        <a href="#timeline" class="outline-btn">Explore Our Celebration ↓</a>
+
+        <p id="countdownStatus" class="gold-text" aria-live="polite">Until our new beginning ✨</p>
+
+        <a href="#timeline" class="outline-btn">Explore ↓</a>
     </div>
-    <div class="hero-decoration">♥</div>
+
+    <div class="hero-decoration" aria-hidden="true">♥</div>
 </section>
 
+<!-- Timeline -->
 <section id="timeline" class="section">
     <div class="section-heading">
-        <span class="eyebrow">A DAY FULL OF LOVE</span>
-        <h2>Our New Year Journey</h2>
-        <p>Every moment is more beautiful when it's with you.</p>
+        <span class="eyebrow">OUR STORY</span>
+        <h2>ដំណើរឆ្នាំថ្មីរបស់យើង</h2>
+        <p>រាល់ពេលវេលាស្រស់ស្អាតជាង ពេលនៅជាមួយអូន។</p>
     </div>
 
     <div class="timeline">
-        <article class="timeline-card">
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">☀️ Morning</span>
-            <h3>Good Morning, My Love</h3>
-            <p>Wake up, beautiful. A whole new day is waiting, and I'm grateful that you're part of my world.</p>
+            <h3>អរុណសួស្តី អូនស្រី</h3>
+            <p>ក្រោកឡើង ស្រីស្អាត។ ថ្ងៃថ្មីមួយកំពុងរង់ចាំ ហើយខ្ញុំរីករាយដែលអូនជាផ្នែកនៃពិភពលោករបស់ខ្ញុំ។</p>
         </article>
-        <article class="timeline-card">
+
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">🌷 Afternoon</span>
-            <h3>A Little Reminder</h3>
-            <p>Even on ordinary days, you make everything extraordinary. You are my favorite thought.</p>
+            <h3>ការរំលឹកតូចមួយ</h3>
+            <p>ទោះជាថ្ងៃធម្មតា អូនធ្វើឱ្យអ្វីៗអស្ចារ្យ។ អូនជាគំនិតដែលខ្ញុំចូលចិត្តបំផុត។</p>
         </article>
-        <article class="timeline-card">
+
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">🌅 Evening</span>
-            <h3>My Favorite Person</h3>
-            <p>As the sun sets, I just want you to know that loving you is one of my happiest adventures.</p>
+            <h3>មនុស្សដែលខ្ញុំស្រឡាញ់បំផុត</h3>
+            <p>ពេលថ្ងៃលិច ខ្ញុំចង់ប្រាប់អូនថា ការស្រឡាញ់អូនជាដំណើរផ្សងព្រេងដ៏រីករាយបំផុតរបស់ខ្ញុំ។</p>
         </article>
-        <article class="timeline-card">
+
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">🌙 23:00</span>
             <h3>Get Ready, My Love</h3>
-            <p>One more hour until a brand-new chapter. I hope we fill it with laughter, kindness, and beautiful memories.</p>
+            <p>មួយម៉ោងទៀតរហូតដល់ជំពូកថ្មី។ ខ្ញុំសង្ឃឹមថាយើងនឹងបំពេញវាដោយសំណើច ចិត្តល្អ និងអនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត។</p>
         </article>
-        <article class="timeline-card">
+
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">⏳ 23:59</span>
             <h3>Our Final Countdown</h3>
-            <p>One year ends. Another begins. But my favorite thing remains the same: you.</p>
+            <p>ឆ្នាំមួយបញ្ចប់។ មួយទៀតចាប់ផ្តើម។ ប៉ុន្តែអ្វីដែលខ្ញុំចូលចិត្តបំផុតនៅដដែល៖ អូន។</p>
         </article>
-        <article class="timeline-card">
+
+        <article class="timeline-card reveal-item">
             <span class="timeline-time">🎆 00:00</span>
             <h3>Happy New Year, My Love!</h3>
-            <p>Here is to another year of choosing each other. Forever together. ❤️</p>
+            <p>នេះជាឆ្នាំមួយទៀតនៃការជ្រើសរើសគ្នាទៅវិញទៅមក។ រួមគ្នាជារៀងរហូត។ ❤️</p>
         </article>
     </div>
 </section>
 
+<!-- Gifts -->
 <section id="gifts" class="section">
     <div class="section-heading">
         <span class="eyebrow">THREE LITTLE SURPRISES</span>
-        <h2>Open Your Mystery Gifts 🎁</h2>
-        <p>Each box holds a different piece of my heart.</p>
+        <h2>បើកកាដូអាថ៌កំបាំង 🎁</h2>
+        <p>ប្រអប់នីមួយៗមានបំណែកផ្សេងៗនៃបេះដូងខ្ញុំ។</p>
     </div>
 
-    <div id="giftGrid" class="gift-grid">
-        <div class="gift-placeholder">Loading your surprises...</div>
-    </div>
-    <p class="gift-note">Three boxes. Three unique surprises. All for you. ❤️</p>
+    <div id="giftGrid" class="gift-grid"></div>
+
+    <p class="gift-note">Three boxes. Three surprises. All for you. ❤️</p>
 </section>
 
+<!-- Love Letter -->
 <section id="letter" class="section">
-    <div class="letter-card">
+    <div class="letter-card reveal-item">
         <span class="eyebrow">A LETTER FROM MY HEART</span>
-        <h2>To My Favorite Person 💌</h2>
+
+        <h2>ជូនមនុស្សដែលខ្ញុំស្រឡាញ់បំផុត 💌</h2>
+
         <p>
-            My love, every second with you is a beautiful memory.
-            Thank you for being part of my life, for your smile,
-            your kindness, and the little moments that mean everything.
+            អូនស្រី រាល់វិនាទីជាមួយអូន ជាអនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត។
+            អរគុណដែលអូនជាផ្នែកនៃជីវិតខ្ញុំ សម្រាប់ញញឹមរបស់អូន
+            ចិត្តល្អរបស់អូន និងពេលវេលាតូចៗដែលមានន័យគ្រប់យ៉ាង។
         </p>
+
         <p>
-            As another year begins, I don't wish for a perfect life.
-            I wish for a life where we keep learning, growing,
-            laughing, and choosing each other.
+            ពេលឆ្នាំថ្មីចាប់ផ្តើម ខ្ញុំមិនប្រាថ្នាជីវិតល្អឥតខ្ចោះទេ។
+            ខ្ញុំប្រាថ្នាជីវិតដែលយើងបន្តរៀន លូតលាស់ សើច
+            និងជ្រើសរើសគ្នាទៅវិញទៅមក។
         </p>
+
         <p>
-            May this new year bring us closer to our dreams.
-            Whatever comes, I want to face it with you.
+            សូមឱ្យឆ្នាំថ្មីនេះនាំយើងខិតទៅជិតក្តីស្រមៃរបស់យើង។
+            អ្វីក៏ដោយដែលមកដល់ ខ្ញុំចង់ប្រឈមមុខជាមួយអូន។
         </p>
-        <h3>Forever yours, ❤️</h3>
+
+        <h3>Forever yours ❤️</h3>
     </div>
 </section>
 
-<section id="gallery" class="section">
+<!-- Memories -->
+<section id="memories" class="section memories-section">
     <div class="section-heading">
-        <span class="eyebrow">OUR LITTLE WORLD</span>
-        <h2>Beautiful Memories 📸</h2>
-        <p>Let's keep our favorite moments together.</p>
+        <span class="eyebrow">MEMORIES</span>
+        <h2>អនុស្សាវរីយ៍ជារៀងរហូត</h2>
+        <p>រូបភាពនីមួយៗមានបំណែកដ៏ស្រស់ស្អាតនៃរឿងរបស់យើង។ ❤️</p>
     </div>
 
-    <label class="upload-btn" for="photoInput">＋ Add Our Photos</label>
-    <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-    <div id="galleryGrid" class="gallery-grid"></div>
-    <p class="small-note">Photos are uploaded to this website's uploads folder.</p>
-</section>
-
-<section id="message" class="section">
-    <div class="section-heading">
-        <span class="eyebrow">A SPECIAL PLACE FOR YOUR WORDS</span>
-        <h2>Write Something From Your Heart ❤️</h2>
-        <p>I want to know what's in your heart.</p>
+    <div class="memory-category reveal-item">
+        <h3>🌸 Her Beautiful Moments</h3>
+        <p>រាល់ញញឹមរបស់អូន ជាអនុស្សាវរីយ៍ដែលខ្ញុំចូលចិត្តបំផុត។</p>
+        <div id="herGallery" class="memory-grid her-grid"></div>
     </div>
 
-    <form id="messageForm" class="message-form">
-        <label for="girlName">Your beautiful name</label>
-        <input id="girlName" maxlength="100" required placeholder="Your name...">
+    <div class="memory-category reveal-item">
+        <h3>💕 Our Love Story</h3>
+        <p>បេះដូងពីរ ដំណើរដ៏ស្រស់ស្អាតមួយ។</p>
+        <div id="coupleGallery" class="memory-grid couple-grid"></div>
+    </div>
 
-        <label for="loveMessage">Something you want to tell me ❤️</label>
-        <textarea id="loveMessage" maxlength="5000" required rows="4" placeholder="Write from your heart..."></textarea>
-
-        <label for="wishes">Your New Year wishes ✨</label>
-        <textarea id="wishes" maxlength="3000" rows="3" placeholder="What do you wish for this year?"></textarea>
-
-        <label for="memory">Your favorite memory of us 💕</label>
-        <textarea id="memory" maxlength="3000" rows="3" placeholder="Tell me about our favorite moment..."></textarea>
-
-        <button class="primary-btn submit-btn" type="submit">Send My Love ❤️</button>
-        <p id="formStatus" role="status"></p>
-    </form>
+    <div class="memory-category reveal-item">
+        <h3>🏡 Our Family Moments</h3>
+        <p>អនុស្សាវរីយ៍ដ៏ស្រស់ស្អាតជាមួយមនុស្សដែលយើងស្រឡាញ់។</p>
+        <div id="familyGallery" class="memory-grid family-grid"></div>
+    </div>
 </section>
+
+<!-- Lightbox -->
+<div id="memoryLightbox" class="memory-lightbox" role="dialog" aria-modal="true" aria-label="Memory Image Viewer" aria-hidden="true">
+    <button id="closeMemory" type="button" class="lightbox-close" aria-label="Close">×</button>
+    <button id="prevMemory" type="button" class="lightbox-nav" aria-label="Previous">❮</button>
+
+    <div class="lightbox-content">
+        <img id="lightboxImage" src="" alt="Forever Memory">
+        <p id="lightboxCaption"></p>
+        <span id="lightboxCounter"></span>
+    </div>
+
+    <button id="nextMemory" type="button" class="lightbox-nav" aria-label="Next">❯</button>
+</div>
+
 </main>
 
-<section id="midnight" class="midnight-overlay" aria-hidden="true">
+<!-- Midnight -->
+<section id="midnight" class="midnight-overlay" role="dialog" aria-modal="true" aria-labelledby="midnightTitle" aria-hidden="true">
     <div class="midnight-content">
-        <span class="eyebrow">A BRAND NEW CHAPTER BEGINS</span>
-        <h1>Happy New Year<br><span>My Love ❤️</span></h1>
-        <div class="midnight-heart">♥</div>
-        <p>365 new days. 365 new chances to love you even more.</p>
+        <span class="eyebrow">A NEW CHAPTER BEGINS</span>
+
+        <h1 id="midnightTitle">Happy New Year<br><span>អូនស្រី ❤️</span></h1>
+
+        <div class="midnight-heart" aria-hidden="true">♥</div>
+
+        <p>៣៦៥ ថ្ងៃថ្មី។ ៣៦៥ ឱកាសថ្មីដើម្បីស្រឡាញ់អូនកាន់តែច្រើន។</p>
+
         <div class="midnight-letter">
-            My love, may every sunrise bring you happiness,
-            every sunset bring you peace, and every moment remind
-            you how deeply you are loved. Here's to our dreams,
-            our adventures, and our forever. ❤️
+            អូនស្រី សូមឱ្យថ្ងៃរះនីមួយៗនាំមកនូវសុភមង្គល
+            ថ្ងៃលិចនីមួយៗនាំមកនូវសន្តិភាព ហើយរាល់ពេលវេលា
+            រំលឹកអូនថាត្រូវបានស្រឡាញ់យ៉ាងជ្រៅ។
+            នេះជាក្តីស្រមៃ ដំណើរផ្សងព្រេង និងជារៀងរហូតរបស់យើង។ ❤️
         </div>
-        <button id="closeMidnight" class="outline-btn">Keep This Moment Forever</button>
+
+        <button id="closeMidnight" type="button" class="outline-btn">Keep This Moment ❤️</button>
     </div>
 </section>
 
 <footer>
     <p>Made with endless love ❤️</p>
-    <p>Forever Together · New Year 2027</p>
+    <p>រួមគ្នាជារៀងរហូត · New Year 2027</p>
 </footer>
 
-<div class="music-player">
-    <button id="musicToggle" aria-label="Play music">▶</button>
-    <div class="music-info">
-        <strong>Our Special Song</strong>
-        <span id="musicStatus">Music paused</span>
-    </div>
-    <div class="visualizer"><i></i><i></i><i></i><i></i><i></i></div>
-    <input id="volume" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Volume">
-</div>
-
-<audio id="loveMusic" src="music/Happy.mp3" loop preload="auto"></audio>
-
 <script src="assets/js/app.js"></script>
+
 </body>
 </html>

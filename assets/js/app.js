@@ -1,102 +1,161 @@
-
 "use strict";
 
 // ==========================================
-// FOREVER TOGETHER - MAIN JAVASCRIPT
+// រួមគ្នាជារៀងរហូត - MAIN JAVASCRIPT
 // ==========================================
 
 const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
 // ==========================================
-// 1. MUSIC PLAYER
+// 0. BACKGROUND MUSIC (bgMusic + musicBtn)
 // ==========================================
 
-const audio = $("#loveMusic");
-const musicToggle = $("#musicToggle");
-const volume = $("#volume");
+const bgMusic = $("#bgMusic");
+const musicBtn = $("#musicBtn");
+const TARGET_VOLUME = 0.45;
+const AUDIO_SOURCES = [
+    "music/Happy%20New%20Year.mp3",
+    "music/Happy.mp3"
+];
 
-function updateMusicUI(playing) {
-    if (!musicToggle) return;
+let audioSourceIndex = 0;
+let volumeFadeTimer = null;
 
-    musicToggle.textContent = playing ? "Ⅱ" : "▶";
+function syncMusicButton() {
+    if (!musicBtn || !bgMusic) return;
+    const isPlaying = !bgMusic.paused && !bgMusic.ended;
+    musicBtn.classList.toggle("is-playing", isPlaying);
+    musicBtn.setAttribute("aria-pressed", String(isPlaying));
+    musicBtn.textContent = isPlaying ? "♫ Sound On" : "♪ Sound Off";
+}
 
-    if ($("#musicStatus")) {
-        $("#musicStatus").textContent = playing
-            ? "Now playing ❤️"
-            : "Music paused";
-    }
+function fadeInVolume(target = TARGET_VOLUME, step = 0.03, intervalMs = 120) {
+    if (!bgMusic) return;
 
-    document.querySelector(".visualizer")
-        ?.classList.toggle("playing", playing);
+    clearInterval(volumeFadeTimer);
+    bgMusic.muted = false;
+    bgMusic.volume = 0;
+
+    volumeFadeTimer = setInterval(() => {
+        if (bgMusic.paused) {
+            clearInterval(volumeFadeTimer);
+            volumeFadeTimer = null;
+            return;
+        }
+
+        const nextVolume = Math.min(target, bgMusic.volume + step);
+        bgMusic.volume = nextVolume;
+
+        if (nextVolume >= target) {
+            clearInterval(volumeFadeTimer);
+            volumeFadeTimer = null;
+        }
+    }, intervalMs);
+}
+
+function logAudioDiagnostics(label = "Audio state") {
+    if (!bgMusic) return;
+    console.warn(label, {
+        currentSrc: bgMusic.currentSrc || bgMusic.src,
+        readyState: bgMusic.readyState,
+        networkState: bgMusic.networkState,
+        errorCode: bgMusic.error ? bgMusic.error.code : null,
+        muted: bgMusic.muted,
+        volume: bgMusic.volume
+    });
 }
 
 async function playMusic() {
-    if (!audio) return;
+    if (!bgMusic) return;
+
+    bgMusic.muted = false;
+    if (!bgMusic.getAttribute("src")) {
+        bgMusic.src = AUDIO_SOURCES[audioSourceIndex];
+        bgMusic.load();
+    }
 
     try {
-        audio.volume = volume ? Number(volume.value) : 0.6;
-        await audio.play();
-        updateMusicUI(true);
-    } catch (error) {
-        updateMusicUI(false);
-        console.error("Music error:", error);
+        await bgMusic.play();
+        fadeInVolume(TARGET_VOLUME);
+    } catch (err) {
+        logAudioDiagnostics(`Audio play failed (${err.name}): ${err.message}`);
     }
+    syncMusicButton();
 }
 
-musicToggle?.addEventListener("click", async () => {
-    if (audio.paused) {
-        await playMusic();
-    } else {
-        audio.pause();
-        updateMusicUI(false);
+function pauseMusic() {
+    if (!bgMusic) return;
+    clearInterval(volumeFadeTimer);
+    volumeFadeTimer = null;
+    bgMusic.pause();
+    syncMusicButton();
+}
+
+bgMusic?.addEventListener("error", () => {
+    logAudioDiagnostics("Failed to load audio");
+
+    if (audioSourceIndex + 1 < AUDIO_SOURCES.length) {
+        audioSourceIndex += 1;
+        bgMusic.src = AUDIO_SOURCES[audioSourceIndex];
+        bgMusic.load();
+        return;
+    }
+
+    if (musicBtn) {
+        musicBtn.textContent = "♪ No Audio";
+        musicBtn.disabled = true;
+        musicBtn.setAttribute("aria-pressed", "false");
     }
 });
 
-audio?.addEventListener("play", () => updateMusicUI(true));
-audio?.addEventListener("pause", () => updateMusicUI(false));
+bgMusic?.addEventListener("play", syncMusicButton);
+bgMusic?.addEventListener("pause", syncMusicButton);
 
-volume?.addEventListener("input", () => {
-    audio.volume = Number(volume.value);
+musicBtn?.addEventListener("click", () => {
+    if (!bgMusic) return;
+    if (bgMusic.paused) {
+        playMusic();
+    } else {
+        pauseMusic();
+    }
 });
 
 // ==========================================
-// 2. START CELEBRATION
+// 1. START CELEBRATION
 // ==========================================
 
-$("#startBtn")?.addEventListener("click", async () => {
+$("#startBtn")?.addEventListener("click", () => {
     $("#welcome")?.classList.add("hide");
-
-    await playMusic();
+    $("#welcome")?.setAttribute("aria-hidden", "true");
 
     loadGifts();
     celebrateHearts(30);
+    playMusic();
 });
 
 // ==========================================
-// 3. LOADING SCREEN
+// 2. LOADING SCREEN
 // ==========================================
 
 window.addEventListener("load", () => {
     setTimeout(() => {
         const loader = $("#loader");
+        if (!loader) return;
 
-        if (loader) {
-            loader.style.opacity = "0";
-
-            setTimeout(() => loader.remove(), 700);
-        }
+        loader.style.opacity = "0";
+        loader.style.pointerEvents = "none";
+        setTimeout(() => loader.remove(), 750);
     }, 500);
 });
 
 // ==========================================
-// 4. COUNTDOWN
+// 3. COUNTDOWN
 // ==========================================
 
-const targetDate = new Date(
-    "2027-01-01T00:00:00+07:00"
-).getTime();
-
+const targetDate = new Date("2027-01-01T00:00:00+07:00").getTime();
 let midnightShown = false;
+let countdownTimer = null;
 
 function updateCountdown() {
     const remaining = targetDate - Date.now();
@@ -106,15 +165,25 @@ function updateCountdown() {
     const minutes = Math.max(0, Math.floor((remaining % 3600000) / 60000));
     const seconds = Math.max(0, Math.floor((remaining % 60000) / 1000));
 
-    if ($("#days")) $("#days").textContent = String(days).padStart(3, "0");
-    if ($("#hours")) $("#hours").textContent = String(hours).padStart(2, "0");
-    if ($("#minutes")) $("#minutes").textContent = String(minutes).padStart(2, "0");
-    if ($("#seconds")) $("#seconds").textContent = String(seconds).padStart(2, "0");
+    const daysEl = $("#days");
+    const hoursEl = $("#hours");
+    const minutesEl = $("#minutes");
+    const secondsEl = $("#seconds");
+
+    if (daysEl) daysEl.textContent = String(days).padStart(3, "0");
+    if (hoursEl) hoursEl.textContent = String(hours).padStart(2, "0");
+    if (minutesEl) minutesEl.textContent = String(minutes).padStart(2, "0");
+    if (secondsEl) secondsEl.textContent = String(seconds).padStart(2, "0");
 
     if (remaining <= 0) {
-        if ($("#countdownStatus")) {
-            $("#countdownStatus").textContent =
-                "Our new chapter has begun ❤️";
+        const statusEl = $("#countdownStatus");
+        if (statusEl) {
+            statusEl.textContent = "ជំពូកថ្មីរបស់យើងបានចាប់ផ្តើមហើយ ❤️";
+        }
+
+        if (countdownTimer) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
         }
 
         if (!midnightShown) {
@@ -125,33 +194,40 @@ function updateCountdown() {
 }
 
 updateCountdown();
-setInterval(updateCountdown, 1000);
+countdownTimer = setInterval(updateCountdown, 1000);
 
 // ==========================================
-// 5. GIFTS - STATIC VERSION
-// No PHP / MySQL dependency
+// 4. GIFTS — កាដូជាភាសាខ្មែរ
 // ==========================================
 
 const gifts = [
     {
         box_number: 1,
-        name: "My First Promise ❤️",
-        description: "A promise from my heart.",
-        message: "I promise to keep choosing you, supporting you, and loving you every day."
+        name: "ការសន្យាដំបូងរបស់ខ្ញុំ ❤️",
+        description: "ការសន្យាពីបេះដូងខ្ញុំ។",
+        message: "ខ្ញុំសន្យាថានឹងបន្តជ្រើសរើសអូន គាំទ្រអូន និងស្រឡាញ់អូនរាល់ថ្ងៃ។"
     },
     {
         box_number: 2,
-        name: "A Thousand Smiles 🌹",
-        description: "A little happiness for you.",
-        message: "May your life always be full of smiles, happiness, and beautiful memories."
+        name: "ញញឹមមួយពាន់ 🌹",
+        description: "សុភមង្គលបន្តិចសម្រាប់អូន។",
+        message: "សូមឱ្យជីវិតអូនពោរពេញដោយញញឹម សុភមង្គល និងអនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត។"
     },
     {
         box_number: 3,
-        name: "Forever Together 💍",
-        description: "My biggest wish.",
-        message: "No matter where life takes us, I hope we continue growing together."
+        name: "រួមគ្នាជារៀងរហូត 💍",
+        description: "ក្តីស្រមៃធំបំផុតរបស់ខ្ញុំ។",
+        message: "អ្វីក៏ដោយដែលជីវិតនាំយើងទៅ ខ្ញុំសង្ឃឹមថាយើងនឹងបន្តលូតលាស់ជាមួយគ្នា។"
     }
 ];
+
+let activeGiftModal = null;
+
+function closeGiftModal() {
+    if (!activeGiftModal) return;
+    activeGiftModal.remove();
+    activeGiftModal = null;
+}
 
 function loadGifts() {
     const grid = $("#giftGrid");
@@ -161,7 +237,6 @@ function loadGifts() {
 
     gifts.forEach((gift) => {
         const button = document.createElement("button");
-
         button.className = "gift-box";
         button.type = "button";
 
@@ -170,10 +245,10 @@ function loadGifts() {
         icon.textContent = "🎁";
 
         const title = document.createElement("strong");
-        title.textContent = "Mystery Gift " + gift.box_number;
+        title.textContent = "កាដូអាថ៌កំបាំង " + gift.box_number;
 
         const subtitle = document.createElement("small");
-        subtitle.textContent = "Click to discover";
+        subtitle.textContent = "ចុចដើម្បីមើល";
 
         button.append(icon, title, subtitle);
 
@@ -181,7 +256,7 @@ function loadGifts() {
             showGiftModal(gift);
             button.classList.add("opened");
             icon.textContent = "💝";
-            subtitle.textContent = "Opened with love ❤️";
+            subtitle.textContent = "បើកដោយស្នេហ៍ ❤️";
         });
 
         grid.append(button);
@@ -189,14 +264,20 @@ function loadGifts() {
 }
 
 function showGiftModal(gift) {
+    closeGiftModal();
+
     const modal = document.createElement("div");
     modal.className = "gift-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
 
     const card = document.createElement("div");
     card.className = "gift-modal-card";
 
     const close = document.createElement("button");
     close.className = "gift-modal-close";
+    close.type = "button";
+    close.setAttribute("aria-label", "Close gift modal");
     close.textContent = "×";
 
     const heart = document.createElement("div");
@@ -213,16 +294,18 @@ function showGiftModal(gift) {
     message.className = "gift-romantic-message";
     message.textContent = gift.message;
 
-    close.onclick = () => modal.remove();
+    close.addEventListener("click", closeGiftModal);
 
-    modal.onclick = (event) => {
-        if (event.target === modal) modal.remove();
-    };
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeGiftModal();
+    });
 
     card.append(close, heart, title, description, message);
     modal.append(card);
 
     document.body.append(modal);
+    activeGiftModal = modal;
+    close.focus();
 
     celebrateHearts(25);
 }
@@ -230,61 +313,49 @@ function showGiftModal(gift) {
 loadGifts();
 
 // ==========================================
-// 6. FOREVER MEMORIES GALLERY
-// 20 STATIC IMAGES
+// 5. MEMORIES GALLERY
 // ==========================================
 
-// រូបនាងជាចម្បង
 const herPhotos = [
-    "img.png",
-    "img_1.png",
-    "img_2.png",
-    "img_3.png",
-    "img_4.png",
-    "img_5.png",
-    "img_6.png",
-    "img_7.png",
-    "img_8.png",
-    "img_9.png",
-    "img_10.png",
-    "img_11.png",
-    "img_12.png",
-    "img_13.png"
+    "img.png", "img_1.png", "img_2.png", "img_3.png",
+    "img_4.png", "img_5.png", "img_6.png", "img_7.png",
+    "img_8.png", "img_9.png", "img_10.png", "img_11.png",
+    "img_12.png", "img_13.png"
 ];
 
-// រូបថតជាមួយគ្នា
-const couplePhotos = [
-    "img_14.png",
-    "img_15.png",
-    "img_16.png"
-];
-
-// រូបថតជាមួយគ្រួសារ
-const familyPhotos = [
-    "img_17.png",
-    "img_18.png",
-    "img_19.png"
-];
+const couplePhotos = ["img_14.png", "img_15.png", "img_16.png"];
+const familyPhotos = ["img_7.png",  "img_11.png", "img_9.png"];
 
 const allPhotos = [];
 
+function rebuildLightboxIndices() {
+    const items = $$(".memory-item[data-photo-id]");
+    const nextPhotos = [];
+
+    items.forEach((item, idx) => {
+        const src = item.dataset.src;
+        const caption = item.dataset.caption;
+        item.dataset.index = String(idx);
+        nextPhotos.push({ src, caption });
+    });
+
+    allPhotos.length = 0;
+    allPhotos.push(...nextPhotos);
+}
+
 function createGallery(containerId, photos, category) {
     const container = $("#" + containerId);
-
     if (!container) return;
 
-    photos.forEach((filename) => {
+    photos.forEach((filename, i) => {
         const src = "assets/images/" + filename;
-
-        const index = allPhotos.length;
-
-        allPhotos.push({
-            src,
-            caption: category
-        });
+        const photoId = `${containerId}-${i}-${filename}`;
 
         const item = document.createElement("div");
         item.className = "memory-item";
+        item.dataset.photoId = photoId;
+        item.dataset.src = src;
+        item.dataset.caption = category;
 
         const img = document.createElement("img");
         img.src = src;
@@ -294,50 +365,38 @@ function createGallery(containerId, photos, category) {
 
         img.addEventListener("error", () => {
             item.remove();
+            rebuildLightboxIndices();
             console.error("Image not found:", src);
         });
 
         item.append(img);
 
         item.addEventListener("click", () => {
+            const index = Number(item.dataset.index ?? 0);
             openLightbox(index);
         });
 
         container.append(item);
     });
+
+    rebuildLightboxIndices();
 }
 
-createGallery(
-    "herGallery",
-    herPhotos,
-    "Her Beautiful Moments ❤️"
-);
-
-createGallery(
-    "coupleGallery",
-    couplePhotos,
-    "Our Love Story 💕"
-);
-
-createGallery(
-    "familyGallery",
-    familyPhotos,
-    "Our Family Moments 🏡"
-);
+createGallery("herGallery",    herPhotos,    "ពេលវេលាស្រស់ស្អាតរបស់អូន ❤️");
+createGallery("coupleGallery", couplePhotos, "រឿងស្នេហ៍របស់យើង 💕");
+createGallery("familyGallery", familyPhotos, "ពេលវេលាគ្រួសាររបស់យើង 🏡");
 
 // ==========================================
-// 7. IMAGE LIGHTBOX
+// 6. IMAGE LIGHTBOX
 // ==========================================
 
 let currentPhoto = 0;
 
 function openLightbox(index) {
     if (!allPhotos.length) return;
-
-    currentPhoto = index;
+    currentPhoto = Math.max(0, Math.min(index, allPhotos.length - 1));
 
     const lightbox = $("#memoryLightbox");
-
     if (!lightbox) return;
 
     lightbox.classList.add("active");
@@ -348,35 +407,37 @@ function openLightbox(index) {
 
 function showLightboxImage() {
     const photo = allPhotos[currentPhoto];
-
     if (!photo) return;
 
     const image = $("#lightboxImage");
+    const caption = $("#lightboxCaption");
+    const counter = $("#lightboxCounter");
 
-    image.src = photo.src;
-    image.alt = photo.caption;
-
-    $("#lightboxCaption").textContent = photo.caption;
-
-    $("#lightboxCounter").textContent =
-        `${currentPhoto + 1} / ${allPhotos.length}`;
+    if (image) {
+        image.src = photo.src;
+        image.alt = photo.caption;
+    }
+    if (caption) caption.textContent = photo.caption;
+    if (counter) counter.textContent = `${currentPhoto + 1} / ${allPhotos.length}`;
 }
 
 function closeLightbox() {
-    $("#memoryLightbox")?.classList.remove("active");
+    const lightbox = $("#memoryLightbox");
+    if (!lightbox) return;
 
-    $("#memoryLightbox")?.setAttribute("aria-hidden", "true");
+    lightbox.classList.remove("active");
+    lightbox.setAttribute("aria-hidden", "true");
 }
 
 function nextPhoto() {
+    if (!allPhotos.length) return;
     currentPhoto = (currentPhoto + 1) % allPhotos.length;
     showLightboxImage();
 }
 
 function previousPhoto() {
-    currentPhoto =
-        (currentPhoto - 1 + allPhotos.length) % allPhotos.length;
-
+    if (!allPhotos.length) return;
+    currentPhoto = (currentPhoto - 1 + allPhotos.length) % allPhotos.length;
     showLightboxImage();
 }
 
@@ -385,12 +446,15 @@ $("#nextMemory")?.addEventListener("click", nextPhoto);
 $("#prevMemory")?.addEventListener("click", previousPhoto);
 
 $("#memoryLightbox")?.addEventListener("click", (event) => {
-    if (event.target.id === "memoryLightbox") {
-        closeLightbox();
-    }
+    if (event.target.id === "memoryLightbox") closeLightbox();
 });
 
 document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && activeGiftModal) {
+        closeGiftModal();
+        return;
+    }
+
     if (!$("#memoryLightbox")?.classList.contains("active")) return;
 
     if (event.key === "Escape") closeLightbox();
@@ -399,70 +463,14 @@ document.addEventListener("keydown", (event) => {
 });
 
 // ==========================================
-// 8. MESSAGE FORM
-// Local browser storage only
-// ==========================================
-
-$("#messageForm")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const button = event.currentTarget.querySelector(
-        'button[type="submit"]'
-    );
-
-    const status = $("#formStatus");
-
-    const payload = {
-        name: $("#girlName").value.trim(),
-        message: $("#loveMessage").value.trim(),
-        wishes: $("#wishes").value.trim(),
-        memory: $("#memory").value.trim(),
-        date: new Date().toISOString()
-    };
-
-    if (!payload.name || !payload.message) {
-        status.textContent = "Please fill in your name and message.";
-        return;
-    }
-
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem("foreverTogetherMessages") || "[]"
-        );
-
-        saved.push(payload);
-
-        localStorage.setItem(
-            "foreverTogetherMessages",
-            JSON.stringify(saved)
-        );
-
-        status.textContent =
-            "Your message is saved on this device. Thank you, my love! ❤️";
-
-        event.currentTarget.reset();
-
-        celebrateHearts(40);
-
-    } catch (error) {
-        status.textContent =
-            "Unable to save your message in this browser.";
-
-        console.error(error);
-    }
-});
-
-// ==========================================
-// 9. FLOATING HEARTS
+// 7. FLOATING HEARTS
 // ==========================================
 
 function celebrateHearts(count = 20) {
     for (let i = 0; i < count; i++) {
         const heart = document.createElement("div");
 
-        heart.textContent = ["❤️", "💕", "💗", "💖"][
-            Math.floor(Math.random() * 4)
-        ];
+        heart.textContent = ["❤️", "💕", "💗", "💖"][Math.floor(Math.random() * 4)];
 
         Object.assign(heart.style, {
             position: "fixed",
@@ -477,9 +485,7 @@ function celebrateHearts(count = 20) {
         document.body.append(heart);
 
         requestAnimationFrame(() => {
-            heart.style.transform =
-                `translateY(-${window.innerHeight + 150}px)`;
-
+            heart.style.transform = `translateY(-${window.innerHeight + 150}px)`;
             heart.style.opacity = "0";
         });
 
@@ -488,19 +494,20 @@ function celebrateHearts(count = 20) {
 }
 
 // ==========================================
-// 10. FALLING FLOWERS
+// 8. FALLING FLOWERS
 // ==========================================
 
 function createPetal() {
-    const container = $("#petals");
+    if (document.hidden) return;
 
+    const container = $("#petals");
     if (!container) return;
 
-    const petal = document.createElement("span");
+    if (container.childElementCount > 45) return;
 
-    petal.textContent = ["🌸", "🌹", "🌺"][
-        Math.floor(Math.random() * 3)
-    ];
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.textContent = ["🌸", "🌹", "🌺"][Math.floor(Math.random() * 3)];
 
     Object.assign(petal.style, {
         position: "absolute",
@@ -512,14 +519,13 @@ function createPetal() {
     });
 
     container.append(petal);
-
     setTimeout(() => petal.remove(), 14000);
 }
 
 setInterval(createPetal, 1200);
 
 // ==========================================
-// 11. FIREWORKS
+// 9. FIREWORKS
 // ==========================================
 
 const canvas = $("#effects");
@@ -527,23 +533,20 @@ const ctx = canvas?.getContext("2d");
 
 let fireworks = [];
 let animationRunning = true;
+let rafId = null;
 
 function resizeCanvas() {
     if (!canvas || !ctx) return;
 
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-
     canvas.width = innerWidth * ratio;
     canvas.height = innerHeight * ratio;
-
     canvas.style.width = innerWidth + "px";
     canvas.style.height = innerHeight + "px";
-
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 }
 
 window.addEventListener("resize", resizeCanvas);
-
 resizeCanvas();
 
 function createFirework() {
@@ -552,20 +555,16 @@ function createFirework() {
     const x = Math.random() * innerWidth;
     const y = Math.random() * innerHeight * 0.65;
 
-    const color = [
-        "#ff70b7",
-        "#f5d28b",
-        "#b77aff",
-        "#ffffff"
-    ][Math.floor(Math.random() * 4)];
+    const color = ["#ff6b9d", "#ffd166", "#a78bfa", "#ffffff"][
+        Math.floor(Math.random() * 4)
+    ];
 
     for (let i = 0; i < 55; i++) {
-        const angle = Math.PI * 2 * i / 55;
+        const angle = (Math.PI * 2 * i) / 55;
         const speed = 1 + Math.random() * 4;
 
         fireworks.push({
-            x,
-            y,
+            x, y,
             vx: Math.cos(angle) * speed,
             vy: Math.sin(angle) * speed,
             life: 70,
@@ -575,14 +574,16 @@ function createFirework() {
 }
 
 function animateFireworks() {
-    if (!ctx || !animationRunning) return;
+    if (!ctx || !animationRunning) {
+        rafId = null;
+        return;
+    }
 
     ctx.clearRect(0, 0, innerWidth, innerHeight);
 
     fireworks.forEach((particle) => {
         particle.x += particle.vx;
         particle.y += particle.vy;
-
         particle.vy += 0.025;
         particle.life--;
 
@@ -595,23 +596,27 @@ function animateFireworks() {
     });
 
     ctx.globalAlpha = 1;
+    fireworks = fireworks.filter((p) => p.life > 0);
 
-    fireworks = fireworks.filter(p => p.life > 0);
-
-    requestAnimationFrame(animateFireworks);
+    rafId = requestAnimationFrame(animateFireworks);
 }
 
-animateFireworks();
+function startFireworksLoop() {
+    if (rafId !== null) return;
+    animationRunning = true;
+    rafId = requestAnimationFrame(animateFireworks);
+}
+
+startFireworksLoop();
 
 // ==========================================
-// 12. NEW YEAR MIDNIGHT
+// 10. NEW YEAR MIDNIGHT
 // ==========================================
 
 let fireworksTimer = null;
 
 function launchMidnight() {
     const midnight = $("#midnight");
-
     if (!midnight) return;
 
     midnight.classList.add("active");
@@ -622,39 +627,60 @@ function launchMidnight() {
     createFirework();
     createFirework();
 
+    clearInterval(fireworksTimer);
     fireworksTimer = setInterval(() => {
         createFirework();
         createFirework();
     }, 700);
-
-    if (audio?.paused) {
-        playMusic();
-    }
 }
 
 $("#closeMidnight")?.addEventListener("click", () => {
-    $("#midnight")?.classList.remove("active");
-
-    $("#midnight")?.setAttribute("aria-hidden", "true");
+    const midnight = $("#midnight");
+    if (midnight) {
+        midnight.classList.remove("active");
+        midnight.setAttribute("aria-hidden", "true");
+    }
 
     clearInterval(fireworksTimer);
-
+    fireworksTimer = null;
     fireworks = [];
-
     ctx?.clearRect(0, 0, innerWidth, innerHeight);
 });
 
 // ==========================================
-// 13. PERFORMANCE
+// 11. SCROLL REVEAL & PERFORMANCE
 // ==========================================
+
+const revealElements = $$(".reveal-item");
+
+if ("IntersectionObserver" in window && revealElements.length) {
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    revealElements.forEach((el) => observer.observe(el));
+} else {
+    revealElements.forEach((el) => el.classList.add("is-visible"));
+}
 
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
         animationRunning = false;
-    } else if (!animationRunning) {
-        animationRunning = true;
-        animateFireworks();
+        if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    } else {
+        startFireworksLoop();
     }
 });
 
-console.log("❤️ Forever Together website initialized.");
+console.log("❤️ គេហទំព័រ រួមគ្នាជារៀងរហូត បានចាប់ផ្តើមហើយ។");

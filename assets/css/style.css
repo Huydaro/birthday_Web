@@ -1113,3 +1113,47 @@ section[id] { scroll-margin-top: 96px; }
         scroll-behavior: auto !important;
     }
 }
+/* ===== 2-ROW IPHONE SAFARI NAVBAR PATCH ===== */
+@media (max-width: 760px) {
+    .ft-nav {
+        flex-wrap: wrap;
+        border-radius: 22px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .ft-brand { order: 1; }
+    .ft-actions { order: 2; }
+    .ft-links {
+        order: 3;
+        flex: 0 0 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+        padding-top: 2px;
+    }
+    .ft-link { padding: 7px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.04); }
+    .hero { padding-top: 146px; }
+    section[id] { scroll-margin-top: 126px; }
+}
+/* ===== 2-ROW IPHONE SAFARI NAVBAR SYNC ===== */
+@media (max-width: 760px) {
+    .ft-nav {
+        flex-wrap: wrap;
+        border-radius: 22px;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .ft-brand { order: 1; }
+    .ft-actions { order: 2; }
+    .ft-links {
+        order: 3;
+        flex: 0 0 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+        padding-top: 2px;
+    }
+    .ft-link { padding: 7px 12px; font-size: 0.8rem; background: rgba(255, 255, 255, 0.04); }
+    .hero { padding-top: 148px; }
+    section[id] { scroll-margin-top: 128px; }
+}

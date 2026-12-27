@@ -1,276 +1,269 @@
 <!DOCTYPE html>
 <html lang="km">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f0a1f" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>រួមគ្នាជារៀងរហូត ❤️ — ឆ្នាំថ្មី ២០២៧</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0a1f">
+    <meta name="description" content="Forever Together - A romantic New Year surprise filled with beautiful memories.">
+    <title>Forever Together ❤️</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&display=swap"
-        rel="stylesheet"
-    />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Moul&family=Battambang:wght@400;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/style.css?v=2027-premium" />
+    <link rel="stylesheet" href="assets/css/style.css?v=2027-premium">
 </head>
+
 <body>
-    <!-- Loading Screen -->
-    <div id="loader" aria-live="polite">
-        <div>
-            <div class="loader-heart" aria-hidden="true">❤️</div>
-            <p>កំពុងរៀបចំការចងចាំសម្រាប់អូន...</p>
+
+<!-- Floating orbs -->
+<div class="orb orb-1" aria-hidden="true"></div>
+<div class="orb orb-2" aria-hidden="true"></div>
+<div class="orb orb-3" aria-hidden="true"></div>
+
+<!-- Floating decorations -->
+<div class="float-dec" style="--d:0s;--x:6%;--y:25%" aria-hidden="true">✿</div>
+<div class="float-dec" style="--d:2s;--x:92%;--y:42%" aria-hidden="true">❀</div>
+<div class="float-dec" style="--d:4s;--x:14%;--y:72%" aria-hidden="true">♥</div>
+<div class="float-dec" style="--d:1s;--x:88%;--y:82%" aria-hidden="true">✿</div>
+<div class="float-dec" style="--d:3s;--x:50%;--y:15%" aria-hidden="true">✦</div>
+
+<div id="loader" role="status" aria-live="polite">
+    <div class="loader-heart" aria-hidden="true">♥</div>
+    <p>កំពុងរៀបចំមន្តអាគមតូចមួយសម្រាប់អូន...</p>
+</div>
+
+<canvas id="effects" aria-hidden="true"></canvas>
+<div id="petals" aria-hidden="true"></div>
+
+<!-- Welcome -->
+<div id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-hidden="false">
+    <div class="welcome-content">
+        <span class="eyebrow">A LITTLE SURPRISE FOR YOU</span>
+        <div class="big-heart" aria-hidden="true">♥</div>
+
+        <h1 id="welcomeTitle">រួមគ្នា<br>ជារៀងរហូត</h1>
+
+        <p>រាល់វិនាទីជាមួយអូន ជាអនុស្សាវរីយ៍ដ៏ស្រស់ស្អាត។</p>
+        <p>តោះចាប់ផ្តើមឆ្នាំថ្មីមួយទៀតជាមួយគ្នា។</p>
+
+        <button id="startBtn" type="button" class="primary-btn">Start Celebration ❤️</button>
+
+        <div class="welcome-footer">MADE WITH LOVE · 2027</div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<header class="ft-header" data-header role="banner">
+    <nav class="ft-nav" aria-label="Primary Navigation">
+        <a class="ft-brand" href="#home">
+            <span class="ft-brand-dot" aria-hidden="true"></span>
+            <span>Forever</span>
+            <span aria-hidden="true">♥</span>
+        </a>
+
+        <ul class="ft-links" role="list">
+            <li><a class="ft-link is-active" href="#home">Home</a></li>
+            <li><a class="ft-link" href="#timeline">Our Story</a></li>
+            <li><a class="ft-link" href="#gifts">Gifts</a></li>
+            <li><a class="ft-link" href="#letter">Love Letter</a></li>
+            <li><a class="ft-link" href="#memories">Gallery</a></li>
+        </ul>
+
+        <div class="ft-actions">
+            <button class="ft-badge" type="button" aria-label="Partner initial J">J</button>
+            <audio id="bgMusic" src="music/Happy%20New%20Year.mp3" loop preload="metadata"></audio>
+            <button id="musicBtn" type="button" class="ft-sound music-btn" aria-label="Toggle background music" aria-pressed="false">♪ Sound Off</button>
         </div>
+    </nav>
+</header>
+
+<main>
+
+<!-- Hero -->
+<section id="home" class="hero section">
+    <div class="hero-content">
+        <span class="eyebrow">DECEMBER 31, 2026</span>
+
+<h1>
+    A New Year,<br>
+    <span>Still You ❤️</span>
+</h1>
+
+<p class="hero-text">
+    ឆ្នាំថ្មីមួយ ក៏នៅតែជាអូន អ្វីដ៏ស្រស់ស្អាតបំផុតដែលបងចង់នាំចូលឆ្នាំថ្មី គឺការមានអូននៅក្នុងជីវិត និងការបន្តបង្កើតអនុស្សាវរីយ៍ល្អៗជាមួយគ្នា❤️
+</p>
+
+        <div class="countdown" aria-label="New Year Countdown">
+            <div class="time-card">
+                <strong id="days">000</strong>
+                <span>DAYS</span>
+            </div>
+            <div class="time-card">
+                <strong id="hours">00</strong>
+                <span>HOURS</span>
+            </div>
+            <div class="time-card">
+                <strong id="minutes">00</strong>
+                <span>MINUTES</span>
+            </div>
+            <div class="time-card">
+                <strong id="seconds">00</strong>
+                <span>SECONDS</span>
+            </div>
+        </div>
+
+        <p id="countdownStatus" class="gold-text" aria-live="polite">Until our new beginning ✨</p>
+
+        <a href="#timeline" class="outline-btn">Explore ↓</a>
     </div>
 
-    <!-- Ambient Orbs & Floating Decorations -->
-    <div class="orb orb-1" aria-hidden="true"></div>
-    <div class="orb orb-2" aria-hidden="true"></div>
-    <div class="orb orb-3" aria-hidden="true"></div>
+    <div class="hero-decoration" aria-hidden="true">♥</div>
+</section>
 
-    <div class="float-dec" style="--x: 8%; --y: 24%; --d: 0s;" aria-hidden="true">✦</div>
-    <div class="float-dec" style="--x: 92%; --y: 32%; --d: 1.4s;" aria-hidden="true">♡</div>
-    <div class="float-dec" style="--x: 14%; --y: 78%; --d: 2.6s;" aria-hidden="true">❀</div>
-    <div class="float-dec" style="--x: 86%; --y: 72%; --d: 3.8s;" aria-hidden="true">✦</div>
-
-    <!-- Effects Canvas & Petals -->
-    <canvas id="effects" aria-hidden="true"></canvas>
-    <div id="petals" aria-hidden="true"></div>
-
-    <!-- Background Audio -->
-    <audio id="bgMusic" loop preload="metadata">
-        <source src="music/Happy%20New%20Year.mp3" type="audio/mpeg" />
-        <source src="music/Happy.mp3" type="audio/mpeg" />
-    </audio>
-
-    <!-- Welcome Overlay -->
-    <section id="welcome" class="welcome" aria-label="ស្វាគមន៍">
-        <div class="welcome-content">
-            <span class="eyebrow">✦ ពិសេសសម្រាប់ Kannyka · ឆ្នាំថ្មី ២០២៧ ✦</span>
-            <div class="big-heart" aria-hidden="true">❤️</div>
-            <h1>រួមគ្នាជារៀងរហូត</h1>
-            <p>
-                គេហទំព័រតូចមួយដែលបងបានរៀបចំដោយក្តីស្រឡាញ់ ដើម្បីរំលឹកពេលវេលាដ៏ស្រស់ស្អាត
-                កាដូអាថ៌កំបាំង និងការសន្យារបស់យើងសម្រាប់ឆ្នាំថ្មី។
-            </p>
-            <button id="startBtn" class="primary-btn" type="button">
-                ចាប់ផ្តើមដំណើរស្នេហ៍ ✨
-            </button>
-            <div class="welcome-footer">FOREVER TOGETHER · 2027</div>
-        </div>
-    </section>
-
-    <!-- Premium Scroll-Responsive Navbar -->
-    <header class="ft-header" data-header role="banner">
-        <nav class="ft-nav" aria-label="Primary Navigation">
-            <a class="ft-brand" href="#home">
-                <span class="ft-brand-dot" aria-hidden="true"></span>
-                <span>Forever</span>
-            </a>
-
-            <ul class="ft-links" role="list">
-                <li><a class="ft-link is-active" href="#home">Home</a></li>
-                <li><a class="ft-link" href="#story">Our Story</a></li>
-                <li><a class="ft-link" href="#gifts">Gifts</a></li>
-                <li><a class="ft-link" href="#letter">Love Letter</a></li>
-                <li><a class="ft-link" href="#gallery">Gallery</a></li>
-            </ul>
-
-            <div class="ft-actions">
-                <button class="ft-badge" type="button" aria-label="Partner initial J">J</button>
-                <button
-                    id="musicBtn"
-                    class="ft-sound"
-                    type="button"
-                    aria-pressed="false"
-                    aria-label="Toggle background music"
-                >
-                    ♪ Sound Off
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <main>
-        <!-- Hero & Countdown -->
-        <section id="home" class="section hero reveal-item">
-            <div class="hero-content">
-                <span class="eyebrow">✦ COUNTDOWN TO 2027 ✦</span>
-                <h1>
-                    ឆ្នាំថ្មី ២០២៧<br />
-                    <span>ជាមួយអូនជានិច្ច</span>
-                </h1>
-                <p class="hero-text">
-                    រាល់វិនាទីដែលកន្លងផុតទៅ កាន់តែធ្វើឱ្យបងដឹងថា ការមានអូននៅក្បែរ គឺជាអំណោយដ៏មានតម្លៃបំផុតក្នុងជីវិតរបស់បង។
-                </p>
-
-                <div class="countdown" role="timer" aria-live="polite">
-                    <div class="time-card">
-                        <strong id="days">000</strong>
-                        <span>DAYS</span>
-                    </div>
-                    <div class="time-card">
-                        <strong id="hours">00</strong>
-                        <span>HOURS</span>
-                    </div>
-                    <div class="time-card">
-                        <strong id="minutes">00</strong>
-                        <span>MINUTES</span>
-                    </div>
-                    <div class="time-card">
-                        <strong id="seconds">00</strong>
-                        <span>SECONDS</span>
-                    </div>
-                </div>
-
-                <p id="countdownStatus" class="gold-text">
-                    កំពុងរាប់ថយក្រោយឆ្ពោះទៅម៉ោង ០០:០០ ថ្ងៃទី ១ មករា ២០២៧ (ម៉ោងកម្ពុជា) ✨
-                </p>
-
-                <a class="outline-btn" href="#gifts">បើកកាដូទាំង ៣ 🎁</a>
-            </div>
-
-            <div class="hero-decoration" aria-hidden="true">♥</div>
-        </section>
-
-        <!-- Our Story Timeline -->
-        <section id="story" class="section reveal-item">
-            <div class="section-heading">
-                <span class="eyebrow">✦ OUR STORY ✦</span>
-                <h2>ដំណើររឿងរបស់យើង</h2>
-                <p>ពីការស្គាល់គ្នាដំបូង រហូតដល់ការកសាងក្តីស្រមៃរួមគ្នាសម្រាប់ថ្ងៃអនាគត។</p>
-            </div>
-
-            <div class="timeline">
-                <article class="timeline-card">
-                    <div class="timeline-time">CHAPTER 01</div>
-                    <h3>ការចាប់ផ្តើមដ៏កក់ក្តៅ</h3>
-                    <p>
-                        ការជជែកធម្មតាៗបានប្រែក្លាយជាការរង់ចាំមើលសារ និងសំឡេងសើចដែលធ្វើឱ្យថ្ងៃធម្មតាក្លាយជាពិសេស។
-                    </p>
-                </article>
-
-                <article class="timeline-card">
-                    <div class="timeline-time">CHAPTER 02</div>
-                    <h3>ការយល់ចិត្ត និងការគាំទ្រ</h3>
-                    <p>
-                        នៅពេលហត់នឿយពីការសិក្សា និងជីវិត អូននៅតែជាកន្លែងសុវត្ថិភាព និងកម្លាំងចិត្តរបស់បងជានិច្ច។
-                    </p>
-                </article>
-
-                <article class="timeline-card">
-                    <div class="timeline-time">CHAPTER 03</div>
-                    <h3>ការចងចាំដែលមិនអាចបំភ្លេច</h3>
-                    <p>
-                        រូបថតនីមួយៗក្នុងអាល់ប៊ុម គឺជាសក្ខីភាពនៃក្តីស្រឡាញ់ ភាពស្មោះត្រង់ និងពេលវេលាដ៏មានន័យ។
-                    </p>
-                </article>
-
-                <article class="timeline-card">
-                    <div class="timeline-time">CHAPTER 04 · 2027+</div>
-                    <h3>អនាគតដែលយើងស្រមៃ</h3>
-                    <p>
-                        បន្តរីកចម្រើនជាមួយគ្នា ថែរក្សាគ្នាទៅវិញទៅមក និងឈានទៅរកជំពូកជីវិតគ្រួសារដ៏កក់ក្តៅមួយ។
-                    </p>
-                </article>
-            </div>
-        </section>
-
-        <!-- Gifts -->
-        <section id="gifts" class="section reveal-item">
-            <div class="section-heading">
-                <span class="eyebrow">✦ SECRET GIFTS ✦</span>
-                <h2>កាដូអាថ៌កំបាំងសម្រាប់អូន</h2>
-                <p>ចុចលើប្រអប់កាដូនីមួយៗ ដើម្បីអានសារពិសេសដែលបងបានសរសេរទុក។</p>
-            </div>
-
-            <div id="giftGrid" class="gift-grid"></div>
-
-            <p class="gift-note">
-                បើកបានទាំង ៣ ប្រអប់ ដើម្បីទទួលបានក្តីស្រឡាញ់ពេញលេញពីបង ❤️
-            </p>
-        </section>
-
-        <!-- Love Letter -->
-        <section id="letter" class="section reveal-item">
-            <div class="letter-card">
-                <span class="eyebrow">✦ LOVE LETTER ✦</span>
-                <h2>សំបុត្រពីបេះដូងបង</h2>
-                <p>ជូនចំពោះ Kannyka មនុស្សដែលបងស្រឡាញ់បំផុត,</p>
-                <p>
-                    អរគុណអូនខ្លាំងណាស់ដែលបានដើរជាមួយបងរហូតមកដល់ថ្ងៃនេះ។ ឆ្នាំ ២០២៧ កំពុងមកដល់
-                    ហើយបងសង្ឃឹមថា យើងនឹងបន្តសរសេររឿងល្អៗជាច្រើនទៀតដោយគ្មានការបោះបង់។
-                </p>
-                <p>
-                    មិនថាមេឃភ្លៀង ឬថ្ងៃក្តៅ ក្តីស្រឡាញ់របស់បងសម្រាប់អូននៅតែរឹងមាំ និងស្មោះត្រង់ដូចដើម។
-                </p>
-                <h3>ស្រឡាញ់អូនជារៀងរហូត ❤️</h3>
-            </div>
-        </section>
-
-        <!-- Gallery -->
-        <section id="gallery" class="memories-section reveal-item">
-            <div class="memories-heading">
-                <span class="eyebrow">✦ MEMORIES GALLERY ✦</span>
-                <h2>អាល់ប៊ុមការចងចាំ</h2>
-                <p>ចុចលើរូបភាពណាមួយ ដើម្បីបើកមើលធំ និងអាចអូស (Swipe) លើ iPhone បាន។</p>
-            </div>
-
-            <div class="memory-category">
-                <h3>ពេលវេលាស្រស់ស្អាតរបស់អូន ❤️</h3>
-                <p>រាល់ស្នាមញញឹមរបស់អូនគឺជាពន្លឺសម្រាប់បង។</p>
-                <div id="herGallery" class="memory-grid"></div>
-            </div>
-
-            <div class="memory-category">
-                <h3>រឿងស្នេហ៍របស់យើង 💕</h3>
-                <p>ពេលវេលាដែលយើងនៅក្បែរគ្នា។</p>
-                <div id="coupleGallery" class="memory-grid couple-grid"></div>
-            </div>
-
-            <div class="memory-category">
-                <h3>ពេលវេលាគ្រួសាររបស់យើង 🏡</h3>
-                <p>ភាពកក់ក្តៅ និងការគោរពដែលយើងផ្តល់ឱ្យគ្នា។</p>
-                <div id="familyGallery" class="memory-grid family-grid"></div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Lightbox Modal -->
-    <div id="memoryLightbox" class="memory-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
-        <button id="closeMemory" class="lightbox-close" type="button" aria-label="Close lightbox">×</button>
-        <button id="prevMemory" class="lightbox-nav" type="button" aria-label="Previous photo">‹</button>
-
-        <div class="lightbox-content">
-            <img id="lightboxImage" src="" alt="" />
-            <p id="lightboxCaption"></p>
-            <span id="lightboxCounter">1 / 1</span>
-        </div>
-
-        <button id="nextMemory" class="lightbox-nav" type="button" aria-label="Next photo">›</button>
+<!-- Timeline -->
+<section id="timeline" class="section">
+    <div class="section-heading">
+        <span class="eyebrow">OUR STORY</span>
+        <h2>ដំណើរឆ្នាំថ្មីរបស់យើង</h2>
+        <p>រាល់ពេលវេលាស្រស់ស្អាតជាង ពេលនៅជាមួយអូន។</p>
     </div>
 
-    <!-- Midnight Celebration Overlay -->
-    <div id="midnight" class="midnight-overlay" aria-hidden="true" role="dialog" aria-modal="true">
-        <div class="midnight-content">
-            <div class="midnight-heart" aria-hidden="true">🎆</div>
-            <span class="eyebrow">✦ HAPPY NEW YEAR 2027 ✦</span>
-            <h1>
-                សួស្តីឆ្នាំថ្មី ២០២៧<br />
-                <span>រួមគ្នាជារៀងរហូត</span>
-            </h1>
-            <p class="hero-text" style="margin: 0 auto;">
-                សូមឱ្យឆ្នាំថ្មីនេះនាំមកនូវសុខភាពល្អ សុភមង្គល និងក្តីស្រឡាញ់កាន់តែជ្រៅសម្រាប់យើងទាំងពីរ។
-            </p>
-            <button id="closeMidnight" class="primary-btn" type="button">
-                បន្តមើលការចងចាំ ❤️
-            </button>
-        </div>
+<div class="timeline">
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">☀️ Morning</span>
+        <h3>អរុណសួស្តី អូនសម្លាញ់ ❤️</h3>
+        <p>ភ្ញាក់ពីគេងហើយ កុំភ្លេចញញឹមណា បងសង្ឃឹមថាថ្ងៃនេះ អូននឹងជួបតែរឿងល្អៗ មានអារម្មណ៍ល្អ និងចាប់ផ្ដើមថ្ងៃថ្មីដោយស្នាមញញឹម។ បងផ្ញើកម្លាំងចិត្តឱ្យអូនមួយណា🥰</p>
+    </article>
+
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">🌷 Afternoon</span>
+        <h3>នឹកអូនបដដល់ហើយ ❤️</h3>
+        <p>ថ្ងៃនេះអូនរវល់អីខ្លះ? កុំភ្លេចញ៉ាំបាយញាំថ្នាំឱ្យទៀងពេល និងមើលថែខ្លួនឯងផងណា។ ទោះបីបងមិនទាន់បាននៅក្បែរក៏បងតែងតែបារម្ភ និងចង់ឃើញអូនក៏មានសេចក្ដីសុខដែរ។</p>
+    </article>
+
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">🌅 Evening</span>
+        <h3>អរគុណដែលមានអូន ❤️</h3>
+        <p>ថ្ងៃមួយទៀតបានកន្លងផុតទៅហើយ។ បងមិនដឹងថាថ្ងៃនេះអូនជួបរឿងអ្វីខ្លះទេ តែបើហត់នឿយ សូមសម្រាកឱ្យបានស្រួលណា។ បងចង់ឱ្យអូនដឹងថា អូនមានតម្លៃសម្រាប់បង</p>
+    </article>
+
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">🌙 ១១:០០ PM</span>
+        <h3>ជិតដល់ពេលពិសេសហើយ អូនសម្លាញ់ ✨</h3>
+        <p>មុនពេលថ្ងៃថ្មីមកដល់ បងចង់ប្រាប់អូនថា អរគុណសម្រាប់រាល់ពេលវេលាដែលយើងបានចែករំលែកជាមួយគ្នា។ បងសង្ឃឹមថាឆ្នាំថ្មីនេះ នឹងនាំមកនូវសំណាងល្អ ស្នាមញញឹម និងក្ដីសុខជាច្រើនសម្រាប់អូន។</p>
+    </article>
+
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">⏳ ១១:៥៩ PM</span>
+        <h3>ពេលវេលាចុងក្រោយនៃឆ្នាំ ❤️</h3>
+        <p>មួយឆ្នាំទៀតជិតបញ្ចប់ហើយ។ មានរឿងជាច្រើនដែលបានកើតឡើង មានទាំងសំណើច និងពេលខ្លះដែលយើងមិនសូវយល់ចិត្តគ្នា។ តែអ្វីដែលបងចង់បាន គឺឱ្យយើងរៀនយល់ពីគ្នាកាន់តែច្រើន និងរក្សាអ្វីដែលមានន័យសម្រាប់យើង។</p>
+    </article>
+
+    <article class="timeline-card reveal-item">
+        <span class="timeline-time">🎆 ០០:០០ AM</span>
+        <h3>Happy New Year, My Kannyka! ❤️</h3>
+        <p>សួស្ដីឆ្នាំថ្មី អូនសម្លាញ់! 🎉 សូមឱ្យឆ្នាំថ្មីនេះ អូនមានសុខភាពល្អ ជួបតែសំណាងល្អ សម្រេចបានគ្រប់ក្តីស្រមៃ និងមានស្នាមញញឹមរាល់ថ្ងៃ។ បងសង្ឃឹមថាយើងនឹងបន្តមានពេលវេលាល្អៗជាមួយគ្នា ចេះស្រឡាញ់ យល់ចិត្ត និងគាំទ្រគ្នាទៅវិញទៅមក។ បងស្រឡាញ់អូនណា Kannyka។ ❤️</p>
+    </article>
+</div>
+</section>
+
+<!-- Gifts -->
+<section id="gifts" class="section">
+    <div class="section-heading">
+        <span class="eyebrow">THREE LITTLE SURPRISES</span>
+        <h2>បើកកាដូអាថ៌កំបាំង 🎁</h2>
+        <p>ប្រអប់នីមួយៗមាននផ្នែកៗនៃបេះដូង</p>
     </div>
 
-    <script src="assets/js/app.js?v=2027-premium" defer></script>
+    <div id="giftGrid" class="gift-grid"></div>
+
+    <p class="gift-note">Three boxes. Three surprises. All for you. ❤️</p>
+</section>
+
+<!-- Love Letter -->
+<section id="letter" class="section reveal-item">
+    <div class="letter-card">
+        <span class="eyebrow">✦ LOVE LETTER ✦</span>
+        <h2>សំបុត្រពីបេះដូងបង</h2>
+        <p>ជូនចំពោះ Kannyka មនុស្សដែលបងស្រឡាញ់បំផុត,</p>
+        <p>អរគុណអូនខ្លាំងណាស់ដែលបានដើរជាមួយបងរហូតមកដល់ថ្ងៃនេះ។ ឆ្នាំ ២០២៧ កំពុងមកដល់ ហើយបងសង្ឃឹមថា យើងនឹងបន្តសរសេររឿងល្អៗជាច្រើនទៀតដោយគ្មានការបោះបង់។</p>
+        <p>មិនថាមេឃភ្លៀង ឬថ្ងៃក្តៅ ក្តីស្រឡាញ់របស់បងសម្រាប់អូននៅតែរឹងមាំ និងស្មោះត្រង់ដូចដើម។</p>
+        <h3>ស្រឡាញ់អូនជារៀងរហូត ❤️</h3>
+    </div>
+</section>
+
+<!-- Memories -->
+<section id="memories" class="section memories-section">
+    <div class="section-heading">
+        <span class="eyebrow">MEMORIES</span>
+        <h2>អនុស្សាវរីយ៍ដ៏មានន័យរបស់យើង❤️</h2>
+        <p>រូបភាពនីមួយៗ សុទ្ធតែមានរឿងរ៉ាវ និងអនុស្សាវរីយ៍ល្អៗដែលបងចង់រក្សាទុកជានិច្ច។ បងសប្បាយចិត្តដែលមានអូននៅក្នុងដំណើរជីវិតរបស់បង 😘❤️</p>
+    </div>
+
+    <div class="memory-category reveal-item">
+        <h3>🌸 Her Beautiful Moments</h3>
+        <p>រាល់ស្នាមញញឹមរបស់អូន សុទ្ធតែជាអ្វីដែលធ្វើឱ្យថ្ងៃរបស់បងកាន់តែស្រស់ស្អាត។ បងចង់ឃើញអូនញញឹម និងសប្បាយចិត្តបែបនេះ។</p>
+        <div id="herGallery" class="memory-grid her-grid"></div>
+    </div>
+
+    <div class="memory-category reveal-item">
+        <h3>💕 Our Love Story</h3>
+        <p>ររឿងរ៉ាវរបស់យើង ប្រហែលមិនមែនសុទ្ធតែល្អឥតខ្ចោះទេ ប៉ុន្តែរាល់ពេលវេលាដែលយើងបានចំណាយជាមួយគ្នា សុទ្ធតែមានន័យសម្រាប់បង។ បងចង់ឱ្យយើងបន្តបង្កើតអនុស្សាវរីយ៍ល្អៗជាមួយគ្នារហូតដល់ដង្ហើមចុងក្រោយដល់ចាស់ៗ</p>
+        <div id="coupleGallery" class="memory-grid couple-grid"></div>
+    </div>
+
+    <div class="memory-category reveal-item">
+        <h3>🏡 Our Family Moments</h3>
+        <p>សម្រាប់បង សុភមង្គលមិនមែនមានតែយើងពីរនាក់នោះប៉ុណ្ណេះទេ តែក៏មានមនុស្សជាទីស្រឡាញ់ និងក្រុមគ្រួសាររបស់យើងផងដែរ។ បងស្រឡាញ់ពេលវេលាដែលយើងបាននៅជុំគ្នា និងសង្ឃឹមថានឹងមានថ្ងៃល្អៗបែបនេះជាច្រើនទៀត។ ❤️</p>
+        <div id="familyGallery" class="memory-grid family-grid"></div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div id="memoryLightbox" class="memory-lightbox" role="dialog" aria-modal="true" aria-label="Memory Image Viewer" aria-hidden="true">
+    <button id="closeMemory" type="button" class="lightbox-close" aria-label="Close">×</button>
+    <button id="prevMemory" type="button" class="lightbox-nav" aria-label="Previous">❮</button>
+
+    <div class="lightbox-content">
+        <img id="lightboxImage" src="" alt="Forever Memory">
+        <p id="lightboxCaption"></p>
+        <span id="lightboxCounter"></span>
+    </div>
+
+    <button id="nextMemory" type="button" class="lightbox-nav" aria-label="Next">❯</button>
+</div>
+
+</main>
+
+<!-- Midnight -->
+<section id="midnight" class="midnight-overlay" role="dialog" aria-modal="true" aria-labelledby="midnightTitle" aria-hidden="true">
+    <div class="midnight-content">
+        <span class="eyebrow">A NEW CHAPTER BEGINS</span>
+
+        <h1 id="midnightTitle">Happy New Year<br><span>អូនសម្លាញ់ ❤️</span></h1>
+
+        <div class="midnight-heart" aria-hidden="true">♥</div>
+
+        <p>៣៦៥ ថ្ងៃថ្មី។ ៣៦៥ ឱកាសថ្មីដើម្បីស្រឡាញ់អូនកាន់តែច្រើន។</p>
+
+        <div class="midnight-letter">
+            អូនស្រី សូមឱ្យថ្ងៃរះនីមួយៗនាំមកនូវសុភមង្គល
+            ថ្ងៃលិចនីមួយៗនាំមកនូវសន្តិភាព ហើយរាល់ពេលវេលា
+            រំលឹកអូនថាត្រូវបានស្រឡាញ់យ៉ាងជ្រៅ។
+            នេះជាក្តីស្រមៃ ដំណើរផ្សងព្រេង និងជារៀងរហូតរបស់យើង។ ❤️
+        </div>
+
+        <button id="closeMidnight" type="button" class="outline-btn">Keep This Moment ❤️</button>
+    </div>
+</section>
+
+<footer>
+    <p>Made with endless love ❤️</p>
+    <p>រួមគ្នាជារៀងរហូត · New Year 2027</p>
+</footer>
+
+<script src="assets/js/app.js?v=2027-premium" defer></script>
+
 </body>
 </html>

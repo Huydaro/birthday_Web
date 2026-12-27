@@ -1438,3 +1438,26 @@ footer.ft-footer-note p:last-child {
         z-index: 5;
     }
 }
+
+/* FT_FOREVER_RAINBOW */
+.ft-forever-flow {
+  display: inline-block;
+  padding-block: 0.08em;
+  line-height: 1.25;
+  background: linear-gradient(90deg, #ff3b5c, #ff7eb6, #ff8a3d, #ffd43b, #2ec4b6, #4ea8de, #9b5de5, #ff3b5c);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: ftForeverFlow 7s linear infinite;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+@keyframes ftForeverFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-forever-flow { animation: none; background-position: 0% 50%; }
+}

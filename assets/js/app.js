@@ -21,11 +21,25 @@ const AUDIO_SOURCES = [
 
 let audioSourceIndex = 0;
 let volumeFadeTimer = null;
+let scrollLockDepth = 0;
+
+function lockBodyScroll() {
+    scrollLockDepth += 1;
+    document.body.style.overflow = "hidden";
+}
+
+function unlockBodyScroll() {
+    scrollLockDepth = Math.max(0, scrollLockDepth - 1);
+    if (scrollLockDepth === 0) {
+        document.body.style.overflow = "";
+    }
+}
 
 function syncMusicButton() {
     if (!musicBtn || !bgMusic) return;
     const isPlaying = !bgMusic.paused && !bgMusic.ended;
     musicBtn.classList.toggle("is-playing", isPlaying);
+    musicBtn.classList.toggle("is-on", isPlaying);
     musicBtn.setAttribute("aria-pressed", String(isPlaying));
     musicBtn.textContent = isPlaying ? "♫ Sound On" : "♪ Sound Off";
 }
@@ -80,6 +94,18 @@ async function playMusic() {
         fadeInVolume(TARGET_VOLUME);
     } catch (err) {
         logAudioDiagnostics(`Audio play failed (${err.name}): ${err.message}`);
+
+        if (audioSourceIndex + 1 < AUDIO_SOURCES.length && bgMusic.readyState === 0) {
+            audioSourceIndex += 1;
+            bgMusic.src = AUDIO_SOURCES[audioSourceIndex];
+            bgMusic.load();
+            try {
+                await bgMusic.play();
+                fadeInVolume(TARGET_VOLUME);
+            } catch (fallbackErr) {
+                logAudioDiagnostics(`Fallback play failed (${fallbackErr.name}): ${fallbackErr.message}`);
+            }
+        }
     }
     syncMusicButton();
 }
@@ -126,6 +152,10 @@ musicBtn?.addEventListener("click", () => {
 // ==========================================
 
 $("#startBtn")?.addEventListener("click", () => {
+    if (bgMusic && bgMusic.readyState === 0) {
+        bgMusic.load();
+    }
+
     $("#welcome")?.classList.add("hide");
     $("#welcome")?.setAttribute("aria-hidden", "true");
 
@@ -227,6 +257,7 @@ function closeGiftModal() {
     if (!activeGiftModal) return;
     activeGiftModal.remove();
     activeGiftModal = null;
+    unlockBodyScroll();
 }
 
 function loadGifts() {
@@ -305,6 +336,7 @@ function showGiftModal(gift) {
 
     document.body.append(modal);
     activeGiftModal = modal;
+    lockBodyScroll();
     close.focus();
 
     celebrateHearts(25);
@@ -320,14 +352,14 @@ const herPhotos = [
     "img.png", "img_1.png", "img_2.png", "img_3.png",
     "img_4.png", "img_5.png", "img_6.png", "img_7.png",
     "img_8.png", "img_9.png", "img_10.png", "img_11.png",
-    "img_12.png", "img_13.png",
+    "img_12.png", "img_13.png", "img_14.png", "img_16.png",
     "img_20.png", "img_21.png", "img_22.png", "img_23.png",
     "img_24.png", "img_25.png", "img_26.png", "img_27.png",
     "img_28.png", "img_29.png", "img_30.png", "img_31.png"
 ];
 
-const couplePhotos = ["img_14.png", "img_15.png", "img_16.png"];
-const familyPhotos = ["img_7.png",  "img_11.png", "img_9.png"];
+const couplePhotos = ["img_2.png", "img_15.png", "img_4.png"];
+const familyPhotos = ["img_7.png", "img_11.png", "img_9.png"];
 
 const allPhotos = [];
 
@@ -390,10 +422,13 @@ createGallery("coupleGallery", couplePhotos, "រឿងស្នេហ៍រប�
 createGallery("familyGallery", familyPhotos, "ពេលវេលាគ្រួសាររបស់យើង 🏡");
 
 // ==========================================
-// 6. IMAGE LIGHTBOX
+// 6. IMAGE LIGHTBOX + iOS SWIPE
 // ==========================================
 
 let currentPhoto = 0;
+let isLightboxOpen = false;
+let touchStartX = 0;
+let touchStartY = 0;
 
 function openLightbox(index) {
     if (!allPhotos.length) return;
@@ -404,6 +439,11 @@ function openLightbox(index) {
 
     lightbox.classList.add("active");
     lightbox.setAttribute("aria-hidden", "false");
+
+    if (!isLightboxOpen) {
+        isLightboxOpen = true;
+        lockBodyScroll();
+    }
 
     showLightboxImage();
 }
@@ -430,6 +470,11 @@ function closeLightbox() {
 
     lightbox.classList.remove("active");
     lightbox.setAttribute("aria-hidden", "true");
+
+    if (isLightboxOpen) {
+        isLightboxOpen = false;
+        unlockBodyScroll();
+    }
 }
 
 function nextPhoto() {
@@ -448,9 +493,31 @@ $("#closeMemory")?.addEventListener("click", closeLightbox);
 $("#nextMemory")?.addEventListener("click", nextPhoto);
 $("#prevMemory")?.addEventListener("click", previousPhoto);
 
-$("#memoryLightbox")?.addEventListener("click", (event) => {
+const lightboxEl = $("#memoryLightbox");
+
+lightboxEl?.addEventListener("click", (event) => {
     if (event.target.id === "memoryLightbox") closeLightbox();
 });
+
+lightboxEl?.addEventListener("touchstart", (event) => {
+    if (!event.touches.length) return;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+}, { passive: true });
+
+lightboxEl?.addEventListener("touchend", (event) => {
+    if (!event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - touchStartX;
+    const dy = event.changedTouches[0].clientY - touchStartY;
+
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) {
+            nextPhoto();
+        } else {
+            previousPhoto();
+        }
+    }
+}, { passive: true });
 
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && activeGiftModal) {
@@ -458,7 +525,7 @@ document.addEventListener("keydown", (event) => {
         return;
     }
 
-    if (!$("#memoryLightbox")?.classList.contains("active")) return;
+    if (!isLightboxOpen) return;
 
     if (event.key === "Escape") closeLightbox();
     if (event.key === "ArrowRight") nextPhoto();
@@ -687,54 +754,86 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // ==========================================
-// iOS / iPhone LIGHTBOX SWIPE & SCROLL LOCK
+// 12. PREMIUM NAVBAR SCROLL & ACTIVE SPY
 // ==========================================
 
-const lightboxEl = $("#memoryLightbox");
-let touchStartX = 0;
-let touchStartY = 0;
+const header = document.querySelector("[data-header]");
+const navLinks = $$(".ft-link");
+const navSections = navLinks
+    .map((link) => {
+        const href = link.getAttribute("href");
+        if (!href || !href.startsWith("#")) return null;
+        const target = document.querySelector(href);
+        return target ? { link, target } : null;
+    })
+    .filter(Boolean);
 
-function setBodyScrollLock(locked) {
-    document.body.style.overflow = locked ? "hidden" : "";
+let navTicking = false;
+let manualActiveHref = null;
+let manualSpyTimer = null;
+
+function setActiveNav(href) {
+    navLinks.forEach((link) => {
+        const isMatch = link.getAttribute("href") === href;
+        link.classList.toggle("is-active", isMatch);
+        if (isMatch) {
+            link.setAttribute("aria-current", "page");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
 }
 
-const _origOpenLightbox = openLightbox;
-openLightbox = function (index) {
-    _origOpenLightbox(index);
-    setBodyScrollLock(true);
-};
+navSections.forEach(({ link, target }) => {
+    link.addEventListener("click", (event) => {
+        const href = link.getAttribute("href");
+        if (!href) return;
 
-const _origCloseLightbox = closeLightbox;
-closeLightbox = function () {
-    _origCloseLightbox();
-    if (!activeGiftModal) setBodyScrollLock(false);
-};
+        event.preventDefault();
+        manualActiveHref = href;
+        setActiveNav(href);
 
-lightboxEl?.addEventListener("touchstart", (event) => {
-    if (!event.touches.length) return;
-    touchStartX = event.touches[0].clientX;
-    touchStartY = event.touches[0].clientY;
-}, { passive: true });
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
 
-lightboxEl?.addEventListener("touchend", (event) => {
-    if (!event.changedTouches.length) return;
-    const dx = event.changedTouches[0].clientX - touchStartX;
-    const dy = event.changedTouches[0].clientY - touchStartY;
+        clearTimeout(manualSpyTimer);
+        manualSpyTimer = setTimeout(() => {
+            manualActiveHref = null;
+        }, 900);
+    });
+});
 
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        if (dx < 0) {
-            nextPhoto();
-        } else {
-            previousPhoto();
+function updateHeaderOnScroll() {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    header?.classList.toggle("is-scrolled", scrollY > 28);
+
+    if (manualActiveHref || !navSections.length) return;
+
+    const headerOffset = (header?.offsetHeight || 88) + 48;
+    let currentHref = navSections[0].link.getAttribute("href");
+
+    for (const { link, target } of navSections) {
+        const rect = target.getBoundingClientRect();
+        if (rect.top <= headerOffset) {
+            currentHref = link.getAttribute("href");
         }
     }
-}, { passive: true });
 
-// ធានាថា iOS Safari ផ្ទុក audio ឡើងវិញបើ readyState នៅ 0
-$("#startBtn")?.addEventListener("click", () => {
-    if (bgMusic && bgMusic.readyState === 0) {
-        bgMusic.load();
+    if (currentHref) {
+        setActiveNav(currentHref);
     }
-}, { capture: true });
+}
+
+function onScroll() {
+    if (navTicking) return;
+    navTicking = true;
+    requestAnimationFrame(() => {
+        updateHeaderOnScroll();
+        navTicking = false;
+    });
+}
+
+window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll, { passive: true });
+updateHeaderOnScroll();
 
 console.log("❤️ គេហទំព័រ រួមគ្នាជារៀងរហូត បានចាប់ផ្តើមហើយ។");

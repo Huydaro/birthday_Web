@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Moul&family=Battambang:wght@400;700&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="assets/css/style.css?v=2027-premium">
+    <link rel="stylesheet" href="assets/css/style.css?v=20261227124204">
 </head>
 
 <body>
@@ -97,19 +97,19 @@
         <div class="countdown" aria-label="New Year Countdown">
             <div class="time-card">
                 <strong id="days">000</strong>
-                <span>DAYS</span>
+                <span>ថ្ងៃ</span>
             </div>
             <div class="time-card">
                 <strong id="hours">00</strong>
-                <span>HOURS</span>
+                <span>ម៉ោង</span>
             </div>
             <div class="time-card">
                 <strong id="minutes">00</strong>
-                <span>MINUTES</span>
+                <span>នាទី</span>
             </div>
             <div class="time-card">
                 <strong id="seconds">00</strong>
-                <span>SECONDS</span>
+                <span>វិនាទី</span>
             </div>
         </div>
 
@@ -125,7 +125,7 @@
 <section id="timeline" class="section">
     <div class="section-heading">
         <span class="eyebrow">OUR STORY</span>
-        <h2>ដំណើរឆ្នាំថ្មីរបស់យើង</h2>
+        <h2 class="ft-journey-clean">ដំណើរឆ្នាំថ្មីរបស់យើង</h2>
         <p>រាល់ពេលវេលាស្រស់ស្អាតជាង ពេលនៅជាមួយអូន។</p>
     </div>
 
@@ -258,12 +258,67 @@
     </div>
 </section>
 
-<footer>
+<footer class="ft-footer-note">
     <p>Made with endless love ❤️</p>
     <p>រួមគ្នាជារៀងរហូត · New Year 2027</p>
 </footer>
 
-<script src="assets/js/app.js?v=2027-premium" defer></script>
+<script src="assets/js/app.js?v=20261227123202" defer></script>
 
+<script>
+// LOADER_START_FIX_V3
+(function () {
+  function hideLoader() {
+    var loader = document.getElementById('loader');
+    if (!loader) return;
+    loader.classList.add('done', 'hidden', 'is-hidden');
+    loader.style.opacity = '0';
+    loader.style.visibility = 'hidden';
+    loader.style.pointerEvents = 'none';
+    setTimeout(function () { loader.style.display = 'none'; }, 250);
+  }
+
+  function enterCelebration() {
+    hideLoader();
+    var welcome = document.getElementById('welcome');
+    if (welcome) {
+      welcome.classList.remove('active');
+      welcome.classList.add('hidden', 'is-hidden');
+      welcome.setAttribute('aria-hidden', 'true');
+      welcome.style.opacity = '0';
+      welcome.style.visibility = 'hidden';
+      welcome.style.pointerEvents = 'none';
+      welcome.style.display = 'none';
+    }
+    var mainApp = document.getElementById('app') || document.querySelector('main, #main, .main-app, #celebration');
+    if (mainApp) {
+      mainApp.classList.remove('hidden', 'is-hidden');
+      mainApp.classList.add('active', 'visible');
+      mainApp.removeAttribute('aria-hidden');
+      mainApp.style.opacity = '1';
+      mainApp.style.visibility = 'visible';
+      mainApp.style.pointerEvents = 'auto';
+      if (getComputedStyle(mainApp).display === 'none') {
+        mainApp.style.display = 'block';
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () { setTimeout(hideLoader, 500); });
+  window.addEventListener('load', function () { setTimeout(hideLoader, 300); });
+  setTimeout(hideLoader, 1600);
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest('#startBtn');
+    if (!btn) return;
+    setTimeout(function () {
+      var w = document.getElementById('welcome');
+      if (w && getComputedStyle(w).display !== 'none' && getComputedStyle(w).opacity !== '0') {
+        enterCelebration();
+      }
+    }, 120);
+  }, true);
+})();
+</script>
 </body>
 </html>

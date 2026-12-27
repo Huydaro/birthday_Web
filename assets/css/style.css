@@ -1157,3 +1157,258 @@ section[id] { scroll-margin-top: 96px; }
     .hero { padding-top: 148px; }
     section[id] { scroll-margin-top: 128px; }
 }
+
+/* FT_2027_VIBRANT_STYLE */
+.eyebrow,
+.ft-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: "Khmer OS Moul Light", "Bayon", serif;
+    font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+    letter-spacing: 0.02em;
+    color: #fff7e6;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.22), rgba(192, 132, 252, 0.18), rgba(255, 209, 102, 0.16));
+    border: 1px solid rgba(255, 224, 178, 0.42);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.ft-footer-note,
+footer .love-note {
+    text-align: center;
+    padding: 20px 16px 28px;
+    color: rgba(255, 245, 238, 0.86);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.ft-footer-note .sub-line,
+footer .love-note .sub-line {
+    display: block;
+    margin-top: 4px;
+    font-family: "Khmer OS Siemreap", sans-serif;
+    color: #ffd166;
+    font-size: 0.86rem;
+}
+
+#preloader.is-hidden,
+.preloader.is-hidden,
+#loader.is-hidden,
+.loader.is-hidden,
+[data-preloader].is-hidden,
+.loading-screen.is-hidden,
+.loading-overlay.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#welcome.hidden,
+#welcome.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+/* FT_KHMER_COUNTDOWN_STYLE */
+.countdown-value,
+.countdown-num,
+[data-countdown] .num,
+.time-box .num {
+    font-family: "Kantumruy Pro", "Battambang", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff6e5;
+    text-shadow: 0 0 18px rgba(255, 214, 102, 0.35), 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.countdown-label,
+.countdown-unit,
+[data-countdown] .label,
+.time-box .label {
+    font-family: "Battambang", "Kantumruy Pro", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffd166;
+}
+
+
+/* FT_COUNTDOWN_STRONG_STYLE */
+.countdown strong {
+    display: block;
+    font-family: "Kantumruy Pro", "Battambang", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.6rem, 3.8vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: #fff8eb;
+    text-shadow: 0 0 18px rgba(255, 214, 102, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.countdown span {
+    display: block;
+    margin-top: 4px;
+    font-family: "Battambang", "Kantumruy Pro", sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: #ffd166;
+}
+
+
+/* FT_KHMER_MOUL_LIGHT_LABELS */
+.countdown span,
+.countdown-label,
+.countdown-unit,
+[data-countdown] .label,
+.time-box .label {
+    font-family: "Khmer OS Moul Light", "Moul", "Battambang", serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.04em !important;
+    text-transform: none !important;
+    color: #ffd166 !important;
+}
+
+.eyebrow,
+.ft-eyebrow {
+    font-family: "Khmer OS Moul Light", "Moul", "Battambang", serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.03em !important;
+}
+
+
+/* FT_KHMER_LABEL_FIX_NO_CLIP */
+.countdown span,
+.countdown-label,
+.countdown-unit,
+[data-countdown] .label,
+.time-box .label {
+    font-family: "Kantumruy Pro", "Battambang", "Khmer OS Siemreap", sans-serif !important;
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    line-height: 1.75 !important;
+    letter-spacing: 0.02em !important;
+    overflow: visible !important;
+    color: #ffd166 !important;
+}
+
+
+/* FT_KHMER_MOUL_FIX */
+.countdown span,
+.countdown-label,
+.countdown-unit,
+[data-countdown] .label,
+.time-box .label {
+    font-family: "Moul", "Khmer OS Moul Light", "Battambang", serif !important;
+    font-size: 0.78rem !important;
+    font-weight: 400 !important;
+    line-height: 2.1 !important;
+    padding: 4px 8px 6px !important;
+    letter-spacing: 0.02em !important;
+    text-transform: none !important;
+    overflow: visible !important;
+    color: #ffd166 !important;
+}
+
+
+/* FT_KH_MUOL_JOURNEY */
+.ft-journey-title,
+.journey-title,
+.section-title,
+.hero-title,
+h1,
+h2 {
+    font-family: "Kh Muol", "Moul", "Khmer OS Moul Light", serif;
+    font-weight: 400;
+    line-height: 2.15;
+    padding-top: 6px;
+    padding-bottom: 10px;
+    letter-spacing: 0.02em;
+    overflow: visible;
+    color: #fff7e6;
+    text-shadow: 0 2px 18px rgba(255, 209, 102, 0.28), 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ទប់កុំឱ្យ .countdown span ត្រូវ h1/h2 override បើមាន */
+.countdown span {
+    line-height: 2.1 !important;
+    overflow: visible !important;
+}
+
+/* FT_JOURNEY_TITLE_CLEAN */
+.section-heading .ft-journey-clean,
+.ft-journey-clean {
+    display: inline-block !important;
+    font-family: "Kantumruy Pro", "Battambang", "Khmer OS Siemreap", sans-serif !important;
+    font-size: clamp(1.35rem, 3.2vw, 2.2rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.85 !important;
+    letter-spacing: 0.015em !important;
+    padding: 8px 16px 12px !important;
+    margin: 0 auto !important;
+    overflow: visible !important;
+    background: linear-gradient(90deg, #fff6dc 0%, #ffd166 52%, #ff9eb5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45));
+}
+
+/* FT_FOOTER_NOTE_CLEAN */
+footer.ft-footer-note {
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 36px auto 48px;
+    padding: 14px 28px 16px;
+    border-radius: 999px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(18, 15, 28, 0.62);
+    border: 1px solid rgba(255, 214, 128, 0.26);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+footer.ft-footer-note p {
+    margin: 0;
+    text-align: center;
+    overflow: visible;
+}
+
+footer.ft-footer-note p:first-child {
+    font-family: "Plus Jakarta Sans", "Inter", "Kantumruy Pro", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.05em;
+    color: rgba(255, 246, 232, 0.78);
+}
+
+footer.ft-footer-note p:last-child {
+    font-family: "Kantumruy Pro", "Battambang", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.85;
+    letter-spacing: 0.015em;
+    background: linear-gradient(90deg, #fff6dc 0%, #ffd166 55%, #ff9eb5 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@media (max-width: 520px) {
+    footer.ft-footer-note {
+        border-radius: 24px;
+        padding: 14px 20px 16px;
+    }
+}

@@ -212,7 +212,7 @@ function updateCountdown() {
     if (remaining <= 0) {
         const statusEl = $("#countdownStatus");
         if (statusEl) {
-            statusEl.textContent = "ជំពូកថ្មីរបស់យើងបានចាប់ផ្តើមហើយ ❤️";
+            statusEl.textContent = "\u179f\u17bb\u1797\u1798\u1784\u17d2\u1782\u179b\u1786\u17d2\u1793\u17b6\u17c6\u1790\u17d2\u1798\u17b8 \u17e2\u17e0\u17e2\u17e7 \u00b7 \u179a\u17bd\u1798\u1782\u17d2\u1793\u17b6\u1787\u17b6\u179a\u17c0\u1784\u179a\u17a0\u17bc\u178f";
         }
 
         if (countdownTimer) {
@@ -237,9 +237,9 @@ countdownTimer = setInterval(updateCountdown, 1000);
 const gifts = [
     {
         box_number: 1,
-        name: "ការសន្យាពីបេះដូងបង ❤️",
-        description: "ពាក្យសន្យាតូចមួយ ប៉ុន្តែមានន័យធំសម្រាប់បង។",
-        message: "បងមិនអាចសន្យាថារាល់ថ្ងៃនឹងល្អឥតខ្ចោះទេ ប៉ុន្តែបងសន្យាថានឹងខិតខំយល់ពីអូន យកចិត្តទុកដាក់ចំពោះអូន គាំទ្រអូន និងមិនឈប់ព្យាយាមធ្វើឱ្យអូនមានសេចក្ដីសុខឡើយ។ ❤️"
+        name: "កាដូពិតសម្រាប់អូន 🎁",
+        description: "កាដូដែលបងបានរើសទិញដោយផ្ទាល់សម្រាប់អូន។",
+        message: "មិនមែនត្រឹមតែពាក្យសន្យាទេ — កាដូពិតដែលបងទិញឱ្យ Kannyka កំពុងរង់ចាំម្ចាស់ពិតរបស់វា។ សង្ឃឹមថាអូននឹងពេញចិត្ត និងញញឹមនៅពេលទទួលបានវា។ ❤️"
     },
     {
         box_number: 2,
@@ -280,7 +280,7 @@ function loadGifts() {
         icon.textContent = "🎁";
 
         const title = document.createElement("strong");
-        title.textContent = "កាដូអាថ៌កំបាំង " + gift.box_number;
+        title.textContent = gift.box_number === 1 ? "កាដូផ្ទាល់ពីបេះដូង" : "កាដូអាថ៌កំបាំង " + gift.box_number;
 
         const subtitle = document.createElement("small");
         subtitle.textContent = "ចុចដើម្បីមើល";
@@ -851,28 +851,27 @@ function ftToKhmerDigits(value, padLength) {
     return padded.replace(/\d/g, (d) => khmerMap[Number(d)]);
 }
 window.ftToKhmerDigits = ftToKhmerDigits;
+
 /* FT_CUSTOM_GIFT_TITLES_CLEAN */
-(function () {
-  const titles = {
-    1: '\u1780\u17b6\u178a\u17bc\u17a2\u17b6\u1790\u179a\u17d2\u179f\u1780\u17b6\u17c6\u1794\u17b6\u17c6\u1784 \u17e1 \u00b7 \u179f\u1793\u17d2\u1799\u17b6\u1787\u17b6\u179a\u17c0\u1784\u179a\u17a0\u17bc\u178f',
-    2: '\u1780\u17b6\u178a\u17bc\u17a2\u17b6\u1790\u179a\u17d2\u179f\u1780\u17b6\u17c6\u1794\u17b6\u17c6\u1784 \u17e2 \u00b7 \u17a2\u1793\u17bb\u179f\u17d2\u179f\u17b6\u179c\u179a\u17b8\u1799\u17cd\u1798\u17b6\u179f',
-    3: '\u1780\u17b6\u178a\u17bc\u17a2\u17b6\u1790\u179a\u17d2\u179f\u1780\u17b6\u17c6\u1794\u17b6\u17c6\u1784 \u17e3 \u00b7 \u179f\u17bb\u1797\u1798\u1784\u17d2\u1782\u179b\u1786\u17d2\u1793\u17b6\u17c6\u1790\u17d2\u1798\u17b8'
-  };
-
-  function applyTitles() {
-    const boxes = document.querySelectorAll('#giftGrid .gift-box');
-    if (!boxes.length) return false;
+document.addEventListener("DOMContentLoaded", () => {
+  const applyGiftTitles = () => {
+    const boxes = document.querySelectorAll("#giftGrid .gift-box");
     boxes.forEach((btn, i) => {
-      const boxNum = Number(btn.dataset.box || btn.getAttribute('data-box') || i + 1);
-      const el = btn.querySelector('.gift-title, h3, h4, .title, strong, span:last-child');
-      if (el && titles[boxNum]) el.textContent = titles[boxNum];
+      const el = btn.querySelector(".gift-title, h3, h4, .title, strong, span:last-child");
+      if (!el) return;
+      el.textContent = i === 0 ? "កាដូផ្ទាល់ពីបេះដូង" : "កាដូអាថ៌កំបាំង " + (i + 1);
     });
-    return true;
+  };
+  applyGiftTitles();
+  setTimeout(applyGiftTitles, 120);
+});
+/* FT_GIFT_MODAL_ESC_FIX */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && typeof closeGiftModal === "function") {
+    closeGiftModal();
   }
-
-  let tries = 0;
-  const timer = setInterval(() => {
-    tries += 1;
-    if (applyTitles() || tries >= 20) clearInterval(timer);
-  }, 150);
-})();
+});
+document.addEventListener("click", (e) => {
+  const m = e.target && e.target.closest ? e.target.closest(".gift-modal") : null;
+  if (m) m.style.pointerEvents = "auto";
+}, true);

@@ -239,7 +239,7 @@ const gifts = [
         box_number: 1,
         name: "កាដូពិតសម្រាប់អូន 🎁",
         description: "កាដូដែលបងបានរើសទិញដោយផ្ទាល់សម្រាប់អូន។",
-        message: "មិនមែនត្រឹមតែពាក្យសន្យាទេ — កាដូពិតដែលបងទិញឱ្យ Kannyka កំពុងរង់ចាំម្ចាស់ពិតរបស់វា។ សង្ឃឹមថាអូននឹងពេញចិត្ត និងញញឹមនៅពេលទទួលបានវា។ ❤️"
+        message: "បងមានកាដូពិតៗដែលទិញទុកឱ្យអូនរួចហើយ។ ឥឡូវនេះវាកំពុងរង់ចាំតែថ្ងៃដែលអូនមកទទួលប៉ុណ្ណោះ។ បងសង្ឃឹមថា អូននឹងចូលចិត្តកាដូនេះ ហើយញញឹមដោយក្តីស្រឡាញ់ពេលបានទទួលពីបង។ ❤️"
     },
     {
         box_number: 2,
@@ -335,7 +335,216 @@ function showGiftModal(gift) {
         if (event.target === modal) closeGiftModal();
     });
 
+    /* FT_GIFT_INPUT_BOX */
+    const isLockedGift1 = Boolean(gift && gift.box_number === 1);
+    const hiddenTitleText = "កាដូសម្ងាត់សម្រាប់ម្ចាស់ពិត 🔒";
+    const hiddenDescText = "បញ្ចូលពាក្យសម្ងាត់ដើម្បីបើកមើលកាដូនេះ។";
+
+    if (isLockedGift1) {
+        title.textContent = hiddenTitleText;
+        description.textContent = hiddenDescText;
+        message.style.display = "none";
+        message.style.filter = "blur(8px)";
+        message.style.opacity = "0";
+    }
+
+    const triggerBoom = (originEl) => {
+        const rect = originEl && originEl.getBoundingClientRect
+            ? originEl.getBoundingClientRect()
+            : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        if (originEl && originEl.animate) {
+            originEl.animate([
+                { transform: "scale(1)", boxShadow: "var(--shadow-lg), 0 0 100px var(--pink-glow)" },
+                { transform: "scale(1.035)", boxShadow: "0 0 130px rgba(255, 110, 168, 0.72)" },
+                { transform: "scale(1)", boxShadow: "var(--shadow-lg), 0 0 100px var(--pink-glow)" }
+            ], { duration: 680, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        Object.assign(canvas.style, {
+            position: "fixed",
+            inset: "0",
+            width: "100vw",
+            height: "100vh",
+            pointerEvents: "none",
+            zIndex: "10062"
+        });
+        document.body.append(canvas);
+        const ctx = canvas.getContext("2d");
+
+        const palette = ["#ff4d8d", "#ff9ebb", "#ffd166", "#c084fc", "#fff0f6", "#ff7eb6"];
+        const sparks = Array.from({ length: 95 }, (_, i) => {
+            const angle = (Math.PI * 2 * i) / 95 + (Math.random() - 0.5) * 0.35;
+            const speed = 3.2 + Math.random() * 10.5;
+            return {
+                x: cx,
+                y: cy,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 2.2,
+                size: 2.5 + Math.random() * 5.2,
+                color: palette[i % palette.length],
+                alpha: 1,
+                decay: 0.014 + Math.random() * 0.014,
+                gravity: 0.14 + Math.random() * 0.08,
+                drag: 0.982,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.22,
+                isRibbon: i % 4 === 0
+            };
+        });
+
+        const rings = [
+            { r: 10, maxR: 260, alpha: 0.9, width: 4, color: "#ff7eb6" },
+            { r: 6, maxR: 170, alpha: 0.75, width: 2.5, color: "#ffd166" }
+        ];
+
+        let flashAlpha = 0.42;
+        let rafId = 0;
+
+        const frame = () => {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (flashAlpha > 0.01) {
+                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 240);
+                grad.addColorStop(0, `rgba(255, 240, 248, ${flashAlpha})`);
+                grad.addColorStop(0.45, `rgba(255, 92, 138, ${flashAlpha * 0.55})`);
+                grad.addColorStop(1, "rgba(255, 92, 138, 0)");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                flashAlpha *= 0.86;
+            }
+
+            rings.forEach((rg) => {
+                rg.r += (rg.maxR - rg.r) * 0.11;
+                rg.alpha *= 0.93;
+                if (rg.alpha > 0.02) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+                    ctx.strokeStyle = rg.color;
+                    ctx.globalAlpha = rg.alpha;
+                    ctx.lineWidth = rg.width;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            });
+
+            let alive = 0;
+            sparks.forEach((p) => {
+                p.vx *= p.drag;
+                p.vy = p.vy * p.drag + p.gravity;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0.02) return;
+                alive += 1;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 10;
+                if (p.isRibbon) {
+                    ctx.fillRect(-p.size * 1.4, -p.size * 0.45, p.size * 2.8, p.size * 0.9);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+
+            if (alive > 0 || flashAlpha > 0.02) {
+                rafId = requestAnimationFrame(frame);
+            } else {
+                cancelAnimationFrame(rafId);
+                canvas.remove();
+            }
+        };
+
+        rafId = requestAnimationFrame(frame);
+        setTimeout(() => {
+            cancelAnimationFrame(rafId);
+            if (canvas.isConnected) canvas.remove();
+        }, 2600);
+
+        if (typeof celebrateHearts === "function") {
+            celebrateHearts(24);
+        }
+    };
+    const inputWrap = document.createElement("div");
+    inputWrap.className = "gift-input-wrap";
+    inputWrap.style.cssText = "display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap;";
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "password";
+    nameInput.autocomplete = "off";
+    nameInput.placeholder = "បញ្ចូលពាក្យសម្ងាត់...";
+    nameInput.setAttribute("aria-label", "បញ្ចូលពាក្យសម្ងាត់");
+    nameInput.style.cssText = "padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#fff;min-width:210px;outline:none;";
+
+    const togglePwdBtn = document.createElement("button");
+    togglePwdBtn.type = "button";
+    togglePwdBtn.textContent = "បង្ហាញ";
+    togglePwdBtn.setAttribute("aria-label", "បង្ហាញ ឬលាក់ពាក្យសម្ងាត់");
+    togglePwdBtn.style.cssText = "padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#ffe3ef;font-weight:600;cursor:pointer;";
+    togglePwdBtn.addEventListener("click", () => {
+        const isHidden = nameInput.type === "password";
+        nameInput.type = isHidden ? "text" : "password";
+        togglePwdBtn.textContent = isHidden ? "លាក់" : "បង្ហាញ";
+        nameInput.focus();
+    });
+    const submitBtn = document.createElement("button");
+    submitBtn.type = "button";
+    submitBtn.textContent = "បញ្ជាក់";
+    submitBtn.style.cssText = "padding:10px 18px;border-radius:12px;border:none;background:#ff5c8a;color:#fff;font-weight:700;cursor:pointer;";
+
+    const statusText = document.createElement("p");
+    statusText.style.cssText = "width:100%;margin:8px 0 0;font-size:13px;color:#ffd6e4;min-height:18px;";
+
+    const verifyName = () => {
+        const val = nameInput.value.trim().toLowerCase();
+        if (val === "kannyka") {
+            title.textContent = gift.name;
+            description.textContent = gift.description;
+            message.style.display = "";
+            message.style.filter = "none";
+            message.style.opacity = "1";
+            inputWrap.style.display = "none";
+            statusText.textContent = "";
+            triggerBoom(card);
+        } else {
+            statusText.textContent = "មិនត្រឹមត្រូវទេ សូមសាកល្បងម្ដងទៀត។";
+        }
+    };
+
+    if (isLockedGift1) {
+        submitBtn.addEventListener("click", verifyName);
+        nameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") verifyName();
+        });
+        inputWrap.append(nameInput, togglePwdBtn, submitBtn, statusText);
+    }
+
     card.append(close, heart, title, description, message);
+    if (isLockedGift1) {
+        card.append(inputWrap);
+    }
+    if (isLockedGift1) {
+        card.append(inputWrap);
+    }
+    if (gift && gift.box_number === 1) {
+        card.append(inputWrap);
+    }
     modal.append(card);
 
     document.body.append(modal);

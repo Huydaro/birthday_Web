@@ -1084,3 +1084,30 @@ document.addEventListener("click", (e) => {
   const m = e.target && e.target.closest ? e.target.closest(".gift-modal") : null;
   if (m) m.style.pointerEvents = "auto";
 }, true);
+/* FT_SCROLL_ONLY_GALLERY */
+(() => {
+  const lightboxEl = document.getElementById("memoryLightbox");
+  if (!lightboxEl) return;
+
+  let lastWheelAt = 0;
+  lightboxEl.addEventListener("wheel", (event) => {
+    if (!lightboxEl.classList.contains("active")) return;
+
+    const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+      ? event.deltaY
+      : event.deltaX;
+    if (Math.abs(delta) < 12) return;
+
+    event.preventDefault();
+    const now = Date.now();
+    if (now - lastWheelAt < 350) return;
+    lastWheelAt = now;
+
+    if (delta > 0 && typeof nextPhoto === "function") {
+      nextPhoto();
+    } else if (delta < 0 && typeof previousPhoto === "function") {
+      previousPhoto();
+    }
+  }, { passive: false });
+})();
+/* /FT_SCROLL_ONLY_GALLERY */

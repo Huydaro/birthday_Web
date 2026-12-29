@@ -1698,3 +1698,10 @@ footer.ft-footer-note p:last-child {
   letter-spacing: 0.04em;
   color: rgba(255, 227, 239, 0.82);
 }
+/* FT_SCROLL_ONLY_GALLERY */
+#prevMemory,
+#nextMemory,
+.memory-lightbox .lightbox-nav {
+  display: none !important;
+}
+/* /FT_SCROLL_ONLY_GALLERY */
